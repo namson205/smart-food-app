@@ -75,7 +75,7 @@
 └── onboarding.tsx     — Nhập chỉ số + mục tiêu (2 bước)
 
 (tabs) Bottom Navigation
-├── index.tsx          — 🏠 Dashboard (tiến độ hôm nay)
+├── dashboard.tsx      — 🏠 Dashboard (tiến độ hôm nay)
 ├── schedule.tsx       — 🗓️  Thực đơn 7 ngày
 ├── foods.tsx          — 🍜 Khám phá & tìm kiếm món
 ├── ai-chat.tsx        — 🤖 Trợ lý AI
@@ -128,8 +128,8 @@ saved_items    — Bookmark món ăn hoặc snapshot lịch 7 ngày
 ```
 smartfood-app/
 ├── src/
-│   ├── app/                      # Expo Router
-│   │   └── index.tsx             # Kho món ăn để kiểm tra kết nối
+│   ├── app/                      # Expo Router: (auth), (tabs), chi tiết món và thống kê
+│   │   └── index.tsx             # Điều hướng theo phiên và hồ sơ
 │   ├── types/
 │   │   └── models.ts             # TypeScript interfaces (Profile, Food, MealSchedule...)
 │   ├── services/
@@ -197,7 +197,11 @@ npm start
 npx expo start --tunnel ngrok
 ```
 
-Giữ terminal mở trong lúc demo. Nếu Metro vẫn dùng cache cũ sau khi đổi cấu hình hoặc route, có thể thêm `--clear` vào lệnh khởi động. Sau khi đổi `.env.local`, tải lại app để nhận giá trị mới. Khi kết nối Supabase thành công, **Kho món ăn** hiển thị 20 món mẫu trên cả hai nền tảng.
+Giữ terminal mở trong lúc demo. Nếu Metro vẫn dùng cache cũ sau khi đổi cấu hình hoặc route, có thể thêm `--clear` vào lệnh khởi động. Sau khi đổi `.env.local`, tải lại app để nhận giá trị mới.
+
+**Chạy thử frontend trên lớp.** Chọn **Điền tài khoản mẫu → Đăng nhập**. Lần đầu, chọn **Điền hồ sơ mẫu → Tiếp tục → Hoàn tất và tạo thực đơn**. Mở tab **Thực đơn**, chỉnh khẩu phần một bữa, rồi mở **Hôm nay → Xem thống kê** để thấy số liệu thay đổi. Trong tab **Hồ sơ** có món và thực đơn đã lưu.
+
+Bản demo dùng một tài khoản trên thiết bị. AsyncStorage giữ phiên, hồ sơ và các thay đổi thực đơn khi mở lại. Đăng ký mô phỏng bước xác nhận email. Trợ lý tìm món trong danh mục cục bộ. Kho khởi đầu có 20 món từ dữ liệu mẫu của dự án. Chọn **Kho món → Tải kho Supabase** để đọc danh mục chung bằng cấu hình trong `.env.local`. Supabase Auth, đồng bộ dữ liệu cá nhân và Gemini phía server là các điểm bàn giao cho backend.
 
 ### 4. Kiểm tra trước khi demo
 
