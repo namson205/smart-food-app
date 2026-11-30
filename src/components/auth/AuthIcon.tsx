@@ -18,7 +18,7 @@ export function AuthIcon({ name, color, size = 20 }: {
   name: keyof typeof paths; color: string; size?: number;
 }) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" accessible={false} aria-hidden>
+    <Svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
       <Path d={paths[name]} fill="none" stroke={color} strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" />
     </Svg>
   );

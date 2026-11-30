@@ -1,8 +1,7 @@
 import { router } from 'expo-router';
 import { useRef, useState, type ComponentRef } from 'react';
 import { Keyboard, TextInput } from 'react-native';
-import { authPreview, demoAccount } from '../../services/authPreview';
-import { openDemo } from '../../store/auth';
+import { signIn, signUp } from '../../services/authService';
 import { Action, Card, Label, Page, Row, useColors } from '../ui';
 import { AuthField } from './AuthField';
 import { AuthIcon } from './AuthIcon';
@@ -40,10 +39,11 @@ export function AuthScreen({ mode }: { mode: 'login' | 'register' }) {
     sending.current = true;
     setBusy(true);
     try {
-      const request = register ? authPreview.signUp : authPreview.signIn;
+      const request = register ? signUp : signIn;
       const result = await request({ email: email.trim(), password });
-      if (result.status === 'signed_in') await openDemo();
-      else {
+      if (result.status === 'error') {
+        setErrors({ submit: result.error.message });
+      } else if (result.status === 'confirmation_required') {
         setPassword('');
         setRepeat('');
         setConfirmation(true);
@@ -68,7 +68,7 @@ export function AuthScreen({ mode }: { mode: 'login' | 'register' }) {
     <Card>
       <Row><AuthIcon name="bowl" color={colors.accent} /><Label kind="heading">{confirmation ? 'Xác nhận email' : register ? 'Tạo tài khoản' : 'Đăng nhập'}</Label></Row>
       {confirmation ? <>
-        <Label>Trong ứng dụng có kết nối Auth, bạn sẽ mở thư tại {email.trim()} để xác nhận tài khoản. Bản xem thử không gửi thư.</Label>
+        <Label>Hãy mở thư tại {email.trim()} để xác nhận tài khoản, rồi quay lại đăng nhập.</Label>
         <Action title="Quay lại đăng nhập" onPress={() => router.replace('/login')} />
       </> : <>
         <AuthField label="Email" inputRef={emailRef} value={email} editable={!busy} placeholder="ban@example.com"
@@ -86,9 +86,5 @@ export function AuthScreen({ mode }: { mode: 'login' | 'register' }) {
         <Action disabled={busy} title={register ? 'Đã có tài khoản? Đăng nhập' : 'Chưa có tài khoản? Đăng ký'} onPress={() => router.replace(register ? '/login' : '/register')} />
       </>}
     </Card>
-    {!register && <Card tinted><Label kind="heading">Tài khoản xem thử</Label>
-      <Label kind="muted">Dùng dữ liệu mẫu để trải nghiệm. Hồ sơ và thực đơn được lưu trên thiết bị này.</Label>
-      <Action title="Điền tài khoản mẫu" onPress={() => { setEmail(demoAccount.email); setPassword(demoAccount.password); setErrors({}); }} />
-    </Card>}
   </Page>;
 }

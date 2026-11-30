@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { Action, Card, Label, Page } from '../../components/ui';
-import { changeNotebook, signOutDemo, useSession } from '../../store/auth';
+import { changeNotebook, signOutAccount, useSession } from '../../store/auth';
 import { formatCalories } from '../../utils/nutritionCalculator';
 
 export default function ProfileScreen() {
@@ -23,6 +23,6 @@ export default function ProfileScreen() {
       {!book.plans.length && <Label kind="muted">Bạn có thể lưu một bản sao từ tab Thực đơn.</Label>}
       {book.plans.map(plan => <Action key={plan.id} title={plan.title + ' · Xem trước'} onPress={() =>
         router.navigate({ pathname: '/schedule', params: { restore: plan.id } })} />)}</Card>
-    <Action title="Đăng xuất" onPress={signOutDemo} />
+    <Action title="Đăng xuất" onPress={signOutAccount} />
   </Page>;
 }
