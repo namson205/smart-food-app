@@ -8,6 +8,9 @@ export interface AuthCredentials {
 export type AuthErrorCode =
   | 'invalid_credentials'
   | 'email_not_confirmed'
+  | 'email_already_registered'
+  | 'invalid_email'
+  | 'weak_password'
   | 'invalid_input'
   | 'rate_limited'
   | 'network'

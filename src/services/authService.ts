@@ -56,7 +56,7 @@ export function toAuthFailure(error: unknown): AuthFailure {
     : {};
 
   if (code === 'invalid_credentials') {
-    return { code, message: 'Email hoặc mật khẩu chưa đúng.' };
+    return { code, message: 'Email hoặc mật khẩu chưa đúng. Hãy kiểm tra và thử lại.' };
   }
   if (code === 'email_not_confirmed') {
     return { code, message: 'Hãy xác nhận email trước khi đăng nhập.' };
@@ -64,8 +64,16 @@ export function toAuthFailure(error: unknown): AuthFailure {
   if (status === 429) {
     return { code: 'rate_limited', message: 'Bạn đã gửi quá nhiều yêu cầu. Hãy thử lại sau.' };
   }
-  if (code && ['validation_failed', 'weak_password', 'email_address_invalid',
-    'user_already_exists', 'email_exists'].includes(code)) {
+  if (code === 'user_already_exists' || code === 'email_exists') {
+    return { code: 'email_already_registered', message: 'Email này đã được đăng ký. Hãy đăng nhập hoặc dùng email khác.' };
+  }
+  if (code === 'email_address_invalid') {
+    return { code: 'invalid_email', message: 'Nhập email theo dạng ban@example.com.' };
+  }
+  if (code === 'weak_password' || name === 'AuthWeakPasswordError') {
+    return { code: 'weak_password', message: 'Mật khẩu chưa đủ mạnh. Hãy thử mật khẩu dài hơn, có chữ và số.' };
+  }
+  if (code === 'validation_failed') {
     return { code: 'invalid_input', message: 'Hãy kiểm tra lại email và yêu cầu về mật khẩu.' };
   }
   if (name === 'AuthRetryableFetchError' || name === 'TypeError' || name === 'AbortError') {

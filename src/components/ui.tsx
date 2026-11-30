@@ -65,10 +65,11 @@ export function Action({ title, onPress, primary, disabled, compact, selected }:
   </View>;
 }
 
-export function Field({ label, ...props }: TextInputProps & { label: string }) {
+export function Field({ label, error, ...props }: TextInputProps & { label: string; error?: string }) {
   const c = useColors();
   return <View style={styles.header}><Label>{label}</Label><TextInput {...props} accessibilityLabel={label}
-    placeholderTextColor={c.muted} style={[styles.input, { backgroundColor: c.card, color: c.ink, borderColor: c.line }]} /></View>;
+    placeholderTextColor={c.muted} style={[styles.input, { backgroundColor: c.card, color: c.ink, borderColor: error ? c.error : c.line }]} />
+    {!!error && <Label kind="error">{error}</Label>}</View>;
 }
 
 export function Meter({ value }: { value: number }) {
