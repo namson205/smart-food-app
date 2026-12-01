@@ -6,10 +6,12 @@ import { AuthIcon } from '../../components/auth/AuthIcon';
 import { FoodPhoto } from '../../components/FoodPhoto';
 import { Action, Card, Field, Label, Page, Row, lightColors as colors } from '../../components/ui';
 import { MealEditor } from '../../components/MealEditor';
+import { WeekComboBox } from '../../components/WeekComboBox';
 import { ScheduleOverview } from '../../components/ScheduleOverview';
 import { changeNotebook, useSession } from '../../store/auth';
 import { DAY_OF_WEEK_LABELS, MEAL_SLOT_LABELS, MEAL_TIME_WINDOWS, type MealSlot, type SavedScheduleSnapshot } from '../../types/models';
-import { changeMeal, days, makeWeek, mealCalorieTarget, mealCalories, nutritionForDay, replaceMeal, type Meal } from '../../utils/mealPlan';
+import { addCalendarDays, getEligibleMealSlots, getScheduleRange } from '../../utils/goalProgress';
+import { changeMeal, days, makeWeek, mealCalorieTarget, mealCalories, replaceMeal, type Meal } from '../../utils/mealPlan';
 import { formatCalories, getDayOfWeekFromDate } from '../../utils/nutritionCalculator';
 
 export default function ScheduleRoute() {
@@ -23,8 +25,30 @@ function Schedule({ restore, generate, initialDay }: { restore?: string; generat
   const saved = book.plans.find(p => p.id === restore);
   const [draft, setDraft] = useState<SavedScheduleSnapshot | null>(() =>
     saved?.week ?? (generate && book.profile && book.foods.length ? makeWeek(book.foods, book.templates, book.profile.daily_calorie_target) : null));
-  const [localDay, setDay] = useState<number>(getDayOfWeekFromDate);
-  const day = initialDay ?? localDay;
+  const [selection, setSelection] = useState<{ date: number; requestedDay?: number }>();
+  const [weekNumber, setWeekNumber] = useState<number>();
+  const now = new Date();
+  const weeks = book.profile?.target_weeks;
+  const appliedAt = draft ? now.toISOString() : book.scheduleAppliedAt;
+  const { start, end } = getScheduleRange(appliedAt, weeks);
+  const anchor = start ?? now;
+  const firstMonday = new Date(anchor.getFullYear(), anchor.getMonth(), anchor.getDate() - getDayOfWeekFromDate(anchor) + 2);
+  // Use UTC dates to count calendar days across daylight-saving changes.
+  const calendarDay = (date: Date) => Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000;
+  const pageOf = (date: Date) => Math.floor((calendarDay(date) - calendarDay(firstMonday)) / 7) + 1;
+  const lastMealDate = end && end.getHours() === MEAL_TIME_WINDOWS[0].startHour ? addCalendarDays(end, -1) : end;
+  const totalWeeks = lastMealDate ? pageOf(lastMealDate) : 1;
+  const activeWeek = Math.max(1, Math.min(totalWeeks, weekNumber ?? pageOf(now)));
+  const dates = Array.from({ length: 7 }, (_, index) => addCalendarDays(firstMonday, (activeWeek - 1) * 7 + index));
+  const slotsFor = (date: Date) => appliedAt ? getEligibleMealSlots(date, appliedAt, weeks) : null;
+  const enabledDates = dates.filter(date => slotsFor(date)?.size !== 0);
+  const selectedDate = enabledDates.find(date => selection?.date === date.getTime() && selection.requestedDay === initialDay)
+    ?? enabledDates.find(date => getDayOfWeekFromDate(date) === initialDay)
+    ?? enabledDates.find(date => calendarDay(date) === calendarDay(now))
+    ?? enabledDates[0] ?? dates[0];
+  const day = getDayOfWeekFromDate(selectedDate);
+  const visibleSlots = slotsFor(selectedDate);
+  const visibleWindows = MEAL_TIME_WINDOWS.filter(({ slot }) => !visibleSlots || visibleSlots.has(slot));
   const [editing, setEditing] = useState<{ slot: MealSlot; editor?: { meal?: Meal; replace?: boolean } } | null>(null);
   const [saving, setSaving] = useState(false);
   const [name, setName] = useState('');
@@ -34,13 +58,17 @@ function Schedule({ restore, generate, initialDay }: { restore?: string; generat
   const missing = days.filter(d => Object.values(week[d] ?? {}).flat().some(meal => !book.foods.some(f => f.id === meal.food_id)));
   const hasMeals = Object.values(week).some(meals => Object.keys(meals).length > 0);
 
-  const dailyCalories = Math.round(nutritionForDay(week, day, book.foods).calories);
+  const caloriesFor = (d: number) => Math.round(mealCalories(
+    (d === day ? visibleWindows : MEAL_TIME_WINDOWS).flatMap(({ slot }) => week[d]?.[slot] ?? []),
+    book.foods,
+  ));
+  const dailyCalories = caloriesFor(day);
   const target = book.profile?.daily_calorie_target ?? 0;
   const overTarget = target > 0 ? dailyCalories - target : 0;
   const increase = dailyCalories - (initialCalories[day] ?? dailyCalories);
 
   async function updateWeek(d: number, slot: MealSlot, update: (value: SavedScheduleSnapshot) => SavedScheduleSnapshot) {
-    const before = Math.round(nutritionForDay(week, d, book.foods).calories);
+    const before = caloriesFor(d);
     if (draft) setDraft(update(draft));
     else await changeNotebook(b => ({ ...b, week: update(b.week) }));
     setInitialCalories(current => current[d] === undefined ? { ...current, [d]: before } : current);
@@ -52,14 +80,21 @@ function Schedule({ restore, generate, initialDay }: { restore?: string; generat
     return updateWeek(d, slot, current => changeMeal(current, d, slot, meal, removeId));
   }
 
+  function goToWeek(value: number) {
+    setWeekNumber(value);
+    setSelection(undefined);
+    setEditing(null);
+    setNotice('');
+  }
+
   function closePreview() {
-    setDraft(null); setEditing(null); setInitialCalories({});
+    setDraft(null); setEditing(null); setInitialCalories({}); setWeekNumber(undefined); setSelection(undefined);
     if (restore || generate) router.setParams({ restore: '', generate: '' });
   }
   async function apply() {
     if (!draft || missing.length) return;
-    await changeNotebook(b => ({ ...b, week: draft }));
-    closePreview(); setNotice('Đã áp dụng thực đơn.');
+    await changeNotebook(b => ({ ...b, week: draft, scheduleAppliedAt: undefined }));
+    closePreview(); setNotice('Đã áp dụng thực đơn. Tiến độ bắt đầu từ bữa kế tiếp.');
   }
   async function bookmark() {
     if (!name.trim()) throw new Error('Nhập tên cho bản lưu.');
@@ -67,20 +102,27 @@ function Schedule({ restore, generate, initialDay }: { restore?: string; generat
     setSaving(false); setName(''); setNotice('Đã lưu thực đơn vào Hồ sơ.');
   }
   return <Page title={draft ? 'Xem trước thực đơn' : 'Thực đơn tuần'}
-    subtitle={draft ? 'Chọn từng ngày để chỉnh trước khi áp dụng.' : undefined}>
+    subtitle={draft ? 'Chọn từng ngày để chỉnh trước khi áp dụng.' : 'Thực đơn sắp tới theo ngày.'}>
     {draft && <Card tinted><Label kind="heading">{saved?.title ?? 'Lịch mới theo mục tiêu kcal'}</Label>
       {!!missing.length && <Label kind="error">Món đã rời kho tại {missing.map(d => DAY_OF_WEEK_LABELS[d]).join(', ')}. Chọn món khác hoặc xóa ô trước khi áp dụng.</Label>}
       <Row><Action primary title="Áp dụng cả tuần" disabled={!!missing.length} onPress={apply} /><Action title="Hủy xem trước" onPress={closePreview} /></Row>
     </Card>}
-    <ScheduleOverview day={day} calories={dailyCalories} target={target} onDayChange={d => {
-      if (initialDay !== undefined) router.setParams({ day: String(d) });
-      setDay(d); setEditing(null); setNotice('');
+    <Label kind="heading">Tuần {activeWeek}/{totalWeeks} · {dates[0].toLocaleDateString('vi-VN')} – {dates[6].toLocaleDateString('vi-VN')}</Label>
+    {totalWeeks > 1 && <Row>
+      <Action compact title="Tuần trước" disabled={activeWeek === 1} onPress={() => goToWeek(activeWeek - 1)} />
+      <Action compact title="Tuần sau" disabled={activeWeek === totalWeeks} onPress={() => goToWeek(activeWeek + 1)} />
+    </Row>}
+    {totalWeeks > 1 && <WeekComboBox activeWeek={activeWeek} totalWeeks={totalWeeks}
+      firstMonday={firstMonday} onChange={goToWeek} />}
+    <ScheduleOverview dates={dates} enabledDates={enabledDates} selectedDate={selectedDate} calories={dailyCalories} target={target} onDateChange={date => {
+      setSelection({ date: date.getTime(), requestedDay: initialDay }); setEditing(null); setNotice('');
     }} />
+    {visibleWindows.length < MEAL_TIME_WINDOWS.length && <Label kind="muted">Ngày này chỉ hiển thị các bữa trong khoảng lập lịch.</Label>}
     {overTarget > 0 && <Label kind="error">Thực đơn vượt mục tiêu {formatCalories(overTarget)}.</Label>}
     {increase > 0 && <Label kind={overTarget > 0 ? 'error' : 'muted'}>
       Tăng {formatCalories(increase)} so với trước khi chỉnh.
     </Label>}
-    {MEAL_TIME_WINDOWS.map(({ slot }) => {
+    {visibleWindows.map(({ slot }) => {
       const meals = week[day]?.[slot] ?? [];
       const items = meals.map(meal => ({ meal, food: book.foods.find(f => f.id === meal.food_id) }));
       const total = mealCalories(meals, book.foods);
@@ -152,7 +194,7 @@ function Schedule({ restore, generate, initialDay }: { restore?: string; generat
     {!!notice && <Label kind="muted">{notice}</Label>}
     {!draft && <Card><Label kind="heading">Thực đơn cả tuần</Label>
       <Action title="Tạo lịch mới để xem trước" disabled={!book.foods.length} onPress={() => {
-        setDraft(makeWeek(book.foods, book.templates, book.profile!.daily_calorie_target, Math.floor(Math.random() * 1000))); setEditing(null); setInitialCalories({}); setSaving(false); setNotice('');
+        setDraft(makeWeek(book.foods, book.templates, book.profile!.daily_calorie_target, Math.floor(Math.random() * 1000))); setEditing(null); setInitialCalories({}); setWeekNumber(undefined); setSelection(undefined); setSaving(false); setNotice('');
       }} />
       {saving ? <><Field label="Tên thực đơn" value={name} onChangeText={setName} placeholder="Ví dụ: Tuần đi học" />
         <Row><Action primary title="Lưu bản sao" onPress={bookmark} /><Action title="Hủy" onPress={() => setSaving(false)} /></Row></> :

@@ -94,8 +94,8 @@ export function AuthScreen({ mode }: { mode: 'login' | 'register' }) {
         error={errors.password} autoComplete={register ? 'new-password' : 'current-password'}
         returnKeyType={register ? 'next' : 'go'} onSubmitEditing={register ? () => repeatRef.current?.focus() : submit} />
       {register && <AuthField label="Xác nhận mật khẩu" password inputRef={repeatRef} value={repeat} editable={!busy}
-        placeholder="Cùng mật khẩu ở trên" onChangeText={value => update('repeat', value)} error={errors.repeat}
-        autoComplete="new-password" returnKeyType="go" onSubmitEditing={submit} />}
+        placeholder="Nhập lại mật khẩu" onChangeText={value => update('repeat', value)} error={errors.repeat}
+        autoComplete="off" importantForAutofill="no" returnKeyType="go" onSubmitEditing={submit} />}
       {!!errors.submit && <Label kind="error">{errors.submit}</Label>}
       <Action primary disabled={busy} title={register ? 'Tạo tài khoản' : 'Đăng nhập'} onPress={submit} />
       <Action disabled={busy} title={register ? 'Đã có tài khoản? Đăng nhập' : 'Chưa có tài khoản? Đăng ký'} onPress={() => router.replace(register ? '/login' : '/register')} />

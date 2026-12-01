@@ -6,6 +6,7 @@ import { AuthIcon } from '../../components/auth/AuthIcon';
 import { FoodLink } from '../../components/FoodPhoto';
 import { suggestFromCatalog } from '../../services/catalogAssistant';
 import { useSession } from '../../store/auth';
+import { getTrackedMeals } from '../../utils/goalProgress';
 import { dayMeals } from '../../utils/mealPlan';
 import { calculateDailyProgress, getDayOfWeekFromDate } from '../../utils/nutritionCalculator';
 
@@ -20,9 +21,11 @@ export default function Assistant() {
     if (!text || !book.profile || busy) return;
     setBusy(true);
     try {
-      const meals = dayMeals(book.week, getDayOfWeekFromDate(), book.foods);
+      const now = new Date();
+      const meals = dayMeals(book.week, getDayOfWeekFromDate(now), book.foods);
+      const trackedMeals = getTrackedMeals(meals, now, book.scheduleAppliedAt, book.profile.target_weeks);
       const p = book.profile;
-      const used = calculateDailyProgress(meals, p.daily_calorie_target, p.tdee).consumedCalories;
+      const used = calculateDailyProgress(trackedMeals, p.daily_calorie_target, p.tdee, 1, now).consumedCalories;
       const reply = await suggestFromCatalog(text, book.foods, p.daily_calorie_target - used);
       setMessages(history => [...history, { from: 'Bạn', text }, { from: 'SmartFood', text: reply.text, foodId: reply.food?.id }]);
       setQuestion('');
