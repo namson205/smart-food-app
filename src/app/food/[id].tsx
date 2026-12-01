@@ -19,6 +19,7 @@ export default function FoodDetail() {
   return <Page back title={food.name} subtitle={food.category}>
     <FoodPhoto food={food} large />
     <Card tinted><Label kind="heading">{food.calories} kcal / khẩu phần</Label>
+      {food.portion_label && <Label kind="muted">1 khẩu phần · {food.portion_label}</Label>}
       <Label>Đạm {food.protein} g · Tinh bột {food.carbs} g · Béo {food.fat} g · Đường {food.sugar} g</Label></Card>
     <Row><Action primary title="Thêm vào thực đơn" onPress={() => { setEditing(true); setNotice(''); }} />
       <Action title={saved ? 'Bỏ lưu món' : 'Lưu món'} onPress={() => changeNotebook(b => ({ ...b, favorites: b.favorites.includes(id) ? b.favorites.filter(i => i !== id) : [...b.favorites, id] }))} /></Row>

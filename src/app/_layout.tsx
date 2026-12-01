@@ -13,7 +13,7 @@ import { store as authStore } from '../store';
 const config = createTamagui(defaultConfig);
 
 function Routes() {
-  const { status, book, userId: notebookUserId } = useSession();
+  const { status, book, userId: notebookUserId, error: notebookError } = useSession();
   const { auth } = useSyncExternalStore(authStore.subscribe, authStore.getState);
   const [notebookAttempt, setNotebookAttempt] = useState(0);
   const userId = auth.session.status === 'signed_in' ? auth.session.userId : null;
@@ -40,7 +40,7 @@ function Routes() {
     </Page>
   );
   if (userId && profileResolved && status === 'error') return (
-    <Page title="Chưa mở được sổ thực đơn" subtitle="Hãy kiểm tra kết nối và thử lại.">
+    <Page title="Chưa mở được sổ thực đơn" subtitle={notebookError ?? "Hãy kiểm tra kết nối và thử lại."}>
       <Action title="Thử lại" onPress={() => setNotebookAttempt(value => value + 1)} />
     </Page>
   );

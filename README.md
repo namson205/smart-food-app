@@ -199,9 +199,9 @@ npx expo start --tunnel ngrok
 
 Giữ terminal mở trong lúc demo. Nếu Metro vẫn dùng cache cũ sau khi đổi cấu hình hoặc route, có thể thêm `--clear` vào lệnh khởi động. Sau khi đổi `.env.local`, tải lại app để nhận giá trị mới.
 
-**Chạy thử trên lớp.** Chọn **Đăng ký** để tạo tài khoản Supabase Auth hoặc **Đăng nhập** với tài khoản đã tạo. Khi project tắt Confirm email, đăng ký thành công sẽ mở Onboarding ngay. Lần đầu, chọn **Điền hồ sơ mẫu → Tiếp tục → Hoàn tất và tạo thực đơn**. Mở tab **Thực đơn**, chỉnh khẩu phần một bữa, rồi mở **Hôm nay → Xem thống kê** để thấy số liệu thay đổi. Trong tab **Hồ sơ** có món và thực đơn đã lưu.
+**Chạy thử trên lớp.** Chọn **Đăng ký** để tạo tài khoản Supabase Auth hoặc **Đăng nhập** với tài khoản đã tạo. Khi project tắt Confirm email, đăng ký thành công sẽ mở Onboarding ngay. Lần đầu, nhập thông tin hồ sơ và mục tiêu, rồi chọn **Hoàn tất và tạo thực đơn**. Mở tab **Thực đơn**, chỉnh khẩu phần một món trong bữa, rồi mở **Hôm nay → Xem thống kê** để thấy số liệu thay đổi. Trong tab **Hồ sơ** có món và thực đơn đã lưu.
 
-Supabase Auth quản lý phiên đăng nhập. Hồ sơ được lưu trên Supabase. Thực đơn và bookmark được lưu trên từng thiết bị theo tài khoản. Lần đầu mở tài khoản trên thiết bị khác, app tạo thực đơn mẫu từ mục tiêu đã lưu. Trợ lý tìm món trong danh mục cục bộ. Chọn **Kho món → Tải kho Supabase** để đọc danh mục chung theo cấu hình trong `.env.local`. Đồng bộ dữ liệu cá nhân và Gemini phía server là các bước tiếp theo.
+Supabase Auth quản lý phiên đăng nhập. Hồ sơ được lưu trên Supabase. Thực đơn và bookmark được lưu trên từng thiết bị theo tài khoản. Lần đầu mở tài khoản trên thiết bị khác, app tạo thực đơn mẫu từ mục tiêu đã lưu. App tự tải kho món từ Supabase khi mở phiên đăng nhập. Kho món, gợi ý và tạo thực đơn dùng chung danh mục này. Đồng bộ dữ liệu cá nhân và Gemini phía server là các bước tiếp theo.
 
 ### 4. Kiểm tra trước khi demo
 

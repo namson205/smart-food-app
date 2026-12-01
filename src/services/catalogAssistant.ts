@@ -24,5 +24,5 @@ export async function suggestFromCatalog(question: string, foods: Food[], remain
   }).sort((a,b) => b.score - a.score);
   const match = ranked[0];
   if (match?.score) return { food: match.food, text: 'Bạn có thể thử ' + match.food.name + '. Mở công thức để đối chiếu các nguyên liệu cần dùng.' };
-  return { text: 'Bản demo tìm trong kho món. Bạn có thể nhập tên món, nguyên liệu như “thịt bò”, hoặc một mức như “400 kcal”.' };
+  return { text: 'Bạn có thể nhập tên món, nguyên liệu như “thịt bò”, hoặc một mức như “400 kcal”.' };
 }

@@ -2,34 +2,34 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { configureStore, createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import { useSelector } from 'react-redux';
 
-import sampleFoods from '../data/sampleFoods.json';
 import { getAuthClient, signOut } from '../services/authService';
+import { listFoods } from '../services/foodService';
 import { saveInitialProfile } from '../services/profileService';
 import type { Food, Profile, SavedScheduleSnapshot } from '../types/models';
-import { makeWeek } from '../utils/mealPlan';
+import { reconnectSavedFoods } from '../utils/catalogMigration';
+import { makeWeek, normalizeWeek } from '../utils/mealPlan';
 
 export type SavedPlan = { id: string; title: string; week: SavedScheduleSnapshot };
 export type Notebook = {
   profile: Profile | null;
   foods: Food[];
-  source: 'sample' | 'supabase';
   week: SavedScheduleSnapshot;
   favorites: string[];
   plans: SavedPlan[];
 };
 
 function emptyNotebook(): Notebook {
-  return { profile: null, foods: sampleFoods, source: 'sample', week: {}, favorites: [], plans: [] };
+  return { profile: null, foods: [], week: {}, favorites: [], plans: [] };
 }
 
 type Status = 'restoring' | 'signed_out' | 'signed_in' | 'error';
-const initialState: { status: Status; book: Notebook; userId: string | null; email: string | null } = { status: 'restoring', userId: null, email: null, book: emptyNotebook() };
+const initialState: { status: Status; book: Notebook; userId: string | null; email: string | null; error?: string } = { status: 'restoring', userId: null, email: null, book: emptyNotebook() };
 const session = createSlice({
   name: 'session',
   initialState,
   reducers: {
     loading() { return initialState; },
-    failed(state) { state.status = 'error'; },
+    failed(state, action: PayloadAction<string>) { state.status = 'error'; state.error = action.payload; },
     opened(_state, action: PayloadAction<{ book: Notebook; userId: string; email: string | null }>) {
       return { status: 'signed_in' as const, ...action.payload };
     },
@@ -51,7 +51,8 @@ async function readNotebook(userId: string): Promise<Notebook | null> {
   if (!book || !Array.isArray(book.foods) || !Array.isArray(book.plans) || !Array.isArray(book.favorites) || !book.week) {
     throw new Error('Không đọc được sổ thực đơn.');
   }
-  return book;
+  const { profile, foods, week, favorites, plans } = book;
+  return { profile, foods, week: normalizeWeek(week), favorites, plans: plans.map(plan => ({ ...plan, week: normalizeWeek(plan.week) })) };
 }
 
 export function openNotebook(userId: string, profile: Profile | null) {
@@ -62,16 +63,21 @@ export function openNotebook(userId: string, profile: Profile | null) {
     try {
       const { data, error } = await getAuthClient().getSession();
       if (error || data.session?.user.id !== userId) throw error ?? new Error('Phiên đã thay đổi.');
-      const stored = await readNotebook(userId);
+      const [stored, foods] = await Promise.all([
+        readNotebook(userId),
+        listFoods(request.signal).catch(() => {
+          throw new Error('Chưa tải được kho món. Hãy kiểm tra kết nối và thử lại.');
+        }),
+      ]);
       if (request.signal.aborted) return;
-      const book = stored ?? emptyNotebook();
+      const book = reconnectSavedFoods(stored ?? emptyNotebook(), foods);
       // Recover profiles stored locally before onboarding saved them to Supabase.
       const resolvedProfile = profile ?? (book.profile?.id === userId
         ? await saveInitialProfile(book.profile, data.session.access_token, request.signal)
         : null);
       if (request.signal.aborted) return;
       if (!stored && resolvedProfile) book.week = makeWeek(book.foods, resolvedProfile.daily_calorie_target);
-      if (resolvedProfile && !stored) {
+      if (foods.length && (stored || resolvedProfile)) {
         await AsyncStorage.setItem(notebookKey(userId), JSON.stringify({ ...book, profile: resolvedProfile }));
       }
       if (!request.signal.aborted) {
@@ -81,8 +87,10 @@ export function openNotebook(userId: string, profile: Profile | null) {
           email: data.session.user.email ?? null,
         }));
       }
-    } catch {
-      if (!request.signal.aborted) store.dispatch(failed());
+    } catch (error) {
+      if (!request.signal.aborted) {
+        store.dispatch(failed(error instanceof Error ? error.message : 'Chưa mở được sổ thực đơn.'));
+      }
     }
   })();
 

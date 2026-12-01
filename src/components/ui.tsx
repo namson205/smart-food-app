@@ -1,5 +1,5 @@
 import { View as TamaguiView } from '@tamagui/core';
-import { useRef, useState, type PropsWithChildren } from 'react';
+import { useRef, useState, type PropsWithChildren, type ReactElement } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, useColorScheme, View, type TextInputProps } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
@@ -27,15 +27,15 @@ export function Page({ title, subtitle, back, children }: PropsWithChildren<{ ti
   </SafeAreaView>;
 }
 
-export function Card({ children, tinted }: PropsWithChildren<{ tinted?: boolean }>) {
+export function Card({ children, tinted, accent }: PropsWithChildren<{ tinted?: boolean; accent?: string }>) {
   const c = useColors();
-  return <TamaguiView style={[styles.card, { backgroundColor: tinted ? c.tint : c.card, borderColor: c.line }]}>{children}</TamaguiView>;
+  return <TamaguiView style={[styles.card, { backgroundColor: tinted ? c.tint : c.card, borderColor: c.line }, accent && { borderLeftColor: accent, borderLeftWidth: 4 }]}>{children}</TamaguiView>;
 }
 
 export function Row({ children }: PropsWithChildren) { return <View style={styles.row}>{children}</View>; }
 
-export function Action({ title, onPress, primary, disabled, compact, selected }: {
-  title: string; onPress: () => void | Promise<void>; primary?: boolean; disabled?: boolean; compact?: boolean; selected?: boolean;
+export function Action({ title, onPress, primary, disabled, compact, selected, icon }: {
+  title: string; onPress: () => void | Promise<void>; primary?: boolean; disabled?: boolean; compact?: boolean; selected?: boolean; icon?: ReactElement;
 }) {
   const c = useColors();
   const lock = useRef(false);
@@ -53,13 +53,13 @@ export function Action({ title, onPress, primary, disabled, compact, selected }:
     } finally { lock.current = false; setBusy(false); }
   }
   return <View style={compact ? { alignSelf: 'flex-start', maxWidth: '100%' } : undefined}>
-    <Pressable accessibilityRole="button" accessibilityState={{ selected, disabled: disabled || busy, busy }}
+    <Pressable accessibilityRole="button" accessibilityLabel={icon ? title : undefined} accessibilityState={{ selected, disabled: disabled || busy, busy }}
       disabled={disabled || busy} onPress={press} style={({ pressed }) => [styles.button, {
         backgroundColor: primary || selected ? c.accent : c.card, borderColor: primary || selected ? c.accent : c.line,
         opacity: pressed || disabled || busy ? 0.65 : 1,
-      }]}>
+      }, icon && styles.iconButton]}>
       {busy && <ActivityIndicator size="small" color={primary || selected ? c.onAccent : c.accent} />}
-      <Text style={{ color: primary || selected ? c.onAccent : c.accent, fontWeight: '600', fontSize: 15 }}>{title}</Text>
+      {icon ? (!busy && icon) : <Text style={{ color: primary || selected ? c.onAccent : c.accent, fontWeight: '600', fontSize: 15 }}>{title}</Text>}
     </Pressable>
     {!!error && <Label kind="error">{error}</Label>}
   </View>;
@@ -87,5 +87,6 @@ const styles = StyleSheet.create({
   title: { fontSize: 29, fontWeight: '700' }, heading: { fontSize: 19, fontWeight: '600' },
   body: { fontSize: 16, lineHeight: 23 }, muted: { fontSize: 14, lineHeight: 21 }, error: { fontSize: 14, lineHeight: 20 },
   button: { borderRadius: 9, borderWidth: 1, paddingVertical: 9, paddingHorizontal: 13, minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
+  iconButton: { minWidth: 44, paddingHorizontal: 8 },
   input: { borderWidth: 1, borderRadius: 9, minHeight: 46, paddingHorizontal: 12, paddingVertical: 9, fontSize: 16 },
 });

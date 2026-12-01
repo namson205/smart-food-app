@@ -62,10 +62,14 @@ export interface Ingredient {
  * Khớp với bảng `foods` trên Supabase
  * Tất cả giá trị dinh dưỡng tính cho 1 khẩu phần (1 serving)
  */
+export type MealRole = 'complete' | 'staple' | 'protein' | 'vegetable' | 'soup' | 'snack' | 'drink' | 'dessert';
+
 export interface Food {
   id: string;
   name: string;
   category: string; // 'Món chính' | 'Món phụ' | 'Tráng miệng' | 'Nước uống' | 'Món ăn sáng'
+  meal_role?: MealRole | null;
+  portion_label?: string | null;
   calories: number; // kcal / khẩu phần
   protein: number;  // gram
   carbs: number;    // gram (carbohydrate)
@@ -122,10 +126,8 @@ export type MealSlot = 'MORNING' | 'LUNCH' | 'AFTERNOON' | 'DINNER';
  * SavedScheduleSnapshot — Bản lưu lịch 7 ngày (saved_items.plan_snapshot)
  * Key là day_of_week dạng string ("2" đến "8")
  */
-export type SavedScheduleSnapshot = Record<string, Partial<Record<MealSlot, {
-  food_id: string;
-  servings: number;
-}>>>;
+export type MealItem = { food_id: string; servings: number };
+export type SavedScheduleSnapshot = Record<string, Partial<Record<MealSlot, MealItem[]>>>;
 
 export type WeeklyScheduleSnapshot = {
   [dayOfWeek: string]: Partial<Record<MealSlot, Food>>;
@@ -228,6 +230,13 @@ export const DAY_OF_WEEK_LABELS: Record<number, string> = {
 };
 
 /** Mapping MealSlot → tên tiếng Việt */
+export const MEAL_SLOT_COLORS: Record<MealSlot, string> = {
+  MORNING: '#d49329',
+  LUNCH: '#36966b',
+  AFTERNOON: '#9b64aa',
+  DINNER: '#4682b4',
+};
+
 export const MEAL_SLOT_LABELS: Record<MealSlot, string> = {
   MORNING:   'Bữa Sáng',
   LUNCH:     'Bữa Trưa',

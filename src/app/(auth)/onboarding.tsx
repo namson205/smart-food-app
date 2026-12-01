@@ -84,7 +84,6 @@ export default function Onboarding() {
   return <Page title={step === 1 ? 'Hồ sơ của bạn' : 'Mục tiêu của bạn'} subtitle={`Bước ${step} / 2 · Thiết lập thực đơn đầu tiên`}>
     {step === 1 ? <Card>
       <Label kind="muted">{email}</Label>
-      <Action compact title="Điền hồ sơ mẫu" onPress={() => { setName('Minh'); setPhone('0900000000'); setAge('21'); setHeight('165'); setWeight('57'); setErrors({}); }} />
       <Field label="Họ tên" placeholder="Ví dụ: Nguyễn Minh" value={name} error={errors.name}
         onChangeText={value => update('name', setName, value)} />
       <Field label="Số điện thoại" placeholder="Ví dụ: 0901234567" value={phone} error={errors.phone}

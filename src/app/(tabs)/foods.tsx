@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { FoodPhoto } from '../../components/FoodPhoto';
 import { Action, Card, Field, Label, Page, Row } from '../../components/ui';
-import { refreshCatalog } from '../../services/catalogPreview';
 import { useSession } from '../../store/auth';
 import { numberInput, searchText } from '../../utils/mealPlan';
 
@@ -27,12 +26,10 @@ export default function Foods() {
     }
     setFilters({ ...draft, min: draft.min.trim(), max: draft.max.trim() }); setShowFilters(false); setError('');
   }
-  return <Page title="Kho món Việt" subtitle={book.source === 'sample' ? 'Kho mẫu của đồ án · dùng được khi ngoại tuyến' : 'Danh mục từ Supabase của nhóm'}>
+  return <Page title="Kho món Việt">
     <Field label="Tìm món" placeholder="Ví dụ: phở bò" value={query} onChangeText={setQuery} />
-    <Row><Action compact title={showFilters ? 'Đóng bộ lọc' : 'Bộ lọc'} onPress={() => { setDraft(filters); setShowFilters(!showFilters); setError(''); }} />
-      <Action compact title={book.source === 'sample' ? 'Tải kho Supabase' : 'Làm mới kho'} onPress={async () => {
-        try { await refreshCatalog(); } catch { throw new Error('Chưa tải được kho Supabase. Kiểm tra mạng rồi nhấn tải lại.'); }
-      }} /></Row>
+    <Action compact title={showFilters ? 'Đóng bộ lọc' : 'Bộ lọc'}
+      onPress={() => { setDraft(filters); setShowFilters(!showFilters); setError(''); }} />
     {showFilters && <Card><Label kind="heading">Lọc món</Label><Row>{['', ...categories].map(item =>
       <Action compact key={item} title={item || 'Tất cả'} selected={item === draft.category} onPress={() => setDraft({ ...draft, category: item })} />)}</Row>
       <Field label="Từ (kcal/khẩu phần)" value={draft.min} keyboardType="decimal-pad" onChangeText={min => setDraft({ ...draft, min })} />

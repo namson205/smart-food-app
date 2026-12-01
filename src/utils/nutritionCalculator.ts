@@ -236,7 +236,7 @@ export function getCompletedAndCurrentSlots(currentHour: number): {
  * @returns DailyProgress với đầy đủ chỉ số
  */
 export function calculateDailyProgress(
-  todaySchedule: Partial<Record<MealSlot, { food: Food; servings: number }>>,
+  todaySchedule: Partial<Record<MealSlot, { food: Food; servings: number } | { food: Food; servings: number }[]>>,
   dailyCalorieTarget: number,
   tdee: number,
   daysSinceStart: number = 1,
@@ -264,13 +264,13 @@ export function calculateDailyProgress(
 
     if (progress === 0) continue; // Chưa đến giờ ăn, không tính
 
-    const { food, servings } = slotData;
-    // Nhân số servings và % tiến độ vào lượng dinh dưỡng
-    consumedCalories += food.calories * servings * progress;
-    consumedProtein  += food.protein  * servings * progress;
-    consumedCarbs    += food.carbs    * servings * progress;
-    consumedFat      += food.fat      * servings * progress;
-    consumedSugar    += food.sugar    * servings * progress;
+    for (const { food, servings } of Array.isArray(slotData) ? slotData : [slotData]) {
+      consumedCalories += food.calories * servings * progress;
+      consumedProtein += food.protein * servings * progress;
+      consumedCarbs += food.carbs * servings * progress;
+      consumedFat += food.fat * servings * progress;
+      consumedSugar += food.sugar * servings * progress;
+    }
   }
 
   // Làm tròn để hiển thị đẹp

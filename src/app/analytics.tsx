@@ -23,8 +23,8 @@ export default function Analytics() {
     addDay(today);
     const meals = dayMeals(book.week, today, book.foods);
     for (const { slot } of MEAL_TIME_WINDOWS) {
-      const meal = meals[slot];
-      rows.push({ label: MEAL_SLOT_LABELS[slot], calories: meal ? meal.food.calories * meal.servings : 0 });
+      const meal = meals[slot] ?? [];
+      rows.push({ label: MEAL_SLOT_LABELS[slot], calories: meal.reduce((sum, item) => sum + item.food.calories * item.servings, 0) });
     }
   } else if (period === 'Tuần') {
     for (const day of days) rows.push({ label: DAY_OF_WEEK_LABELS[day], calories: addDay(day) });

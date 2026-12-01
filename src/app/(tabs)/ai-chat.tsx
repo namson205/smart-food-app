@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Action, Card, Field, Label, Page, Row } from '../../components/ui';
-import { suggestFromCatalog } from '../../services/demoAssistant';
+import { suggestFromCatalog } from '../../services/catalogAssistant';
 import { useSession } from '../../store/auth';
 import { dayMeals } from '../../utils/mealPlan';
 import { calculateDailyProgress, getDayOfWeekFromDate } from '../../utils/nutritionCalculator';
@@ -25,7 +25,7 @@ export default function Assistant() {
       setQuestion('');
     } finally { setBusy(false); }
   }
-  return <Page title="Trợ lý món Việt" subtitle="Bản demo gợi ý từ kho món trên máy. Gemini sẽ được nối qua backend.">
+  return <Page title="Trợ lý món Việt" subtitle="Gợi ý theo nguyên liệu và mức calo từ kho món Việt.">
     {!messages.length && <Card tinted><Label kind="heading">Hôm nay nấu gì?</Label>
       <Label>Chọn một câu hỏi hoặc nhập nguyên liệu đang có.</Label>
       <Row>{['Tôi có thịt bò','Gợi ý món 400 kcal','Hôm nay còn bao nhiêu calo?'].map(q =>
