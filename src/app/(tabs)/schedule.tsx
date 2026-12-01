@@ -11,17 +11,19 @@ import { changeMeal, days, makeWeek, mealCalorieTarget, mealCalories, nutritionF
 import { formatCalories, getDayOfWeekFromDate } from '../../utils/nutritionCalculator';
 
 export default function ScheduleRoute() {
-  const { restore, generate } = useLocalSearchParams<{ restore?: string; generate?: string }>();
-  return <Schedule key={restore || generate || 'week'} restore={restore} generate={!!generate} />;
+  const { restore, generate, day } = useLocalSearchParams<{ restore?: string; generate?: string; day?: string }>();
+  const initialDay = days.find(value => String(value) === day);
+  return <Schedule key={restore || generate || 'week'} restore={restore} generate={!!generate} initialDay={initialDay} />;
 }
 
-function Schedule({ restore, generate }: { restore?: string; generate: boolean }) {
+function Schedule({ restore, generate, initialDay }: { restore?: string; generate: boolean; initialDay?: number }) {
   const { book } = useSession();
   const colors = useColors();
   const saved = book.plans.find(p => p.id === restore);
   const [draft, setDraft] = useState<SavedScheduleSnapshot | null>(() =>
     saved?.week ?? (generate && book.profile && book.foods.length ? makeWeek(book.foods, book.templates, book.profile.daily_calorie_target) : null));
-  const [day, setDay] = useState<number>(getDayOfWeekFromDate);
+  const [localDay, setDay] = useState<number>(getDayOfWeekFromDate);
+  const day = initialDay ?? localDay;
   const [editing, setEditing] = useState<{ slot: MealSlot; editor?: { meal?: Meal; replace?: boolean } } | null>(null);
   const [saving, setSaving] = useState(false);
   const [name, setName] = useState('');
@@ -69,7 +71,7 @@ function Schedule({ restore, generate }: { restore?: string; generate: boolean }
       {!!missing.length && <Label kind="error">Món đã rời kho tại {missing.map(d => DAY_OF_WEEK_LABELS[d]).join(', ')}. Chọn món khác hoặc xóa ô trước khi áp dụng.</Label>}
       <Row><Action primary title="Áp dụng cả tuần" disabled={!!missing.length} onPress={apply} /><Action title="Hủy xem trước" onPress={closePreview} /></Row>
     </Card>}
-    <DayPicker day={day} onChange={d => { setDay(d); setEditing(null); setNotice(''); }} />
+    <DayPicker day={day} onChange={d => { if (initialDay !== undefined) router.setParams({ day: String(d) }); setDay(d); setEditing(null); setNotice(''); }} />
     <Card tinted accent={overTarget > 0 ? colors.error : undefined}>
       <Label kind="heading">{DAY_OF_WEEK_LABELS[day]} · {formatCalories(dailyCalories)}</Label>
       {target > 0 && <Label kind="muted">Mục tiêu cả ngày · {formatCalories(target)}</Label>}
