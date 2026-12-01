@@ -238,8 +238,8 @@ Ba vòng phản ánh thời gian đã qua theo kế hoạch. Số kcal trên mà
 
 | Thành viên | MSSV | Phân công |
 |-----------|------|-----------|
-| Thành viên A | _(bổ sung)_ | Core logic: types, services, store, utils, DB |
-| Thành viên B | _(bổ sung)_ | UI: toàn bộ màn hình & components |
+| Trần Nam Sơn | 23651831 | Core logic: types, services, store, utils, DB |
+| Lại Minh Quân | bổ sung | UI: toàn bộ màn hình & components |
 
 ---
 
