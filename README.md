@@ -201,7 +201,7 @@ Giữ terminal mở trong lúc demo. Nếu Metro vẫn dùng cache cũ sau khi �
 
 **Chạy thử trên lớp.** Chọn **Đăng ký** để tạo tài khoản Supabase Auth hoặc **Đăng nhập** với tài khoản đã tạo. Khi project tắt Confirm email, đăng ký thành công sẽ mở Onboarding ngay. Lần đầu, nhập thông tin hồ sơ và mục tiêu, rồi chọn **Hoàn tất và tạo thực đơn**. Mở tab **Thực đơn**, chỉnh khẩu phần một món trong bữa, rồi mở **Hôm nay → Xem thống kê** để thấy số liệu thay đổi. Trong tab **Hồ sơ** có món và thực đơn đã lưu.
 
-Supabase Auth quản lý phiên đăng nhập. Hồ sơ được lưu trên Supabase. Thực đơn và bookmark được lưu trên từng thiết bị theo tài khoản. Lần đầu mở tài khoản trên thiết bị khác, app tạo thực đơn mẫu từ mục tiêu đã lưu. App tự tải kho món từ Supabase khi mở phiên đăng nhập. Kho món, gợi ý và tạo thực đơn dùng chung danh mục này. Đồng bộ dữ liệu cá nhân và Gemini phía server là các bước tiếp theo.
+Supabase Auth quản lý phiên đăng nhập. Hồ sơ được lưu trên Supabase. Thực đơn và bookmark được lưu trên từng thiết bị theo tài khoản. Lần đầu mở tài khoản trên thiết bị khác, app tạo thực đơn mẫu từ mục tiêu đã lưu. App tự tải kho món từ Supabase khi mở phiên đăng nhập. Kho món, gợi ý và tạo thực đơn dùng chung danh mục này. Bộ lọc **Phù hợp buổi** và quy tắc ghép món đọc từ `food_meal_slots`, `meal_templates` và `meal_template_items`. Với DB đã có danh mục 34 món, chạy [migration phân buổi và tổ hợp](supabase/migrations/20261201000500_meal_slots_and_templates.sql) trước khi mở bản app này. Đồng bộ dữ liệu cá nhân và Gemini phía server là các bước tiếp theo.
 
 ### 4. Kiểm tra trước khi demo
 

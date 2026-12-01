@@ -7,7 +7,7 @@ import { Action, Card, Field, Label, Page, Row, useColors } from '../../componen
 import { DayPicker, MealEditor } from '../../components/MealEditor';
 import { changeNotebook, useSession } from '../../store/auth';
 import { DAY_OF_WEEK_LABELS, MEAL_SLOT_COLORS, MEAL_SLOT_LABELS, MEAL_TIME_WINDOWS, type MealSlot, type SavedScheduleSnapshot } from '../../types/models';
-import { changeMeal, days, makeWeek, nutritionForDay, replaceMeal, suggestMealReplacements, type Meal } from '../../utils/mealPlan';
+import { changeMeal, days, makeWeek, mealCalorieTarget, mealCalories, nutritionForDay, replaceMeal, type Meal } from '../../utils/mealPlan';
 import { formatCalories, getDayOfWeekFromDate } from '../../utils/nutritionCalculator';
 
 export default function ScheduleRoute() {
@@ -20,7 +20,7 @@ function Schedule({ restore, generate }: { restore?: string; generate: boolean }
   const colors = useColors();
   const saved = book.plans.find(p => p.id === restore);
   const [draft, setDraft] = useState<SavedScheduleSnapshot | null>(() =>
-    saved?.week ?? (generate && book.profile && book.foods.length ? makeWeek(book.foods, book.profile.daily_calorie_target) : null));
+    saved?.week ?? (generate && book.profile && book.foods.length ? makeWeek(book.foods, book.templates, book.profile.daily_calorie_target) : null));
   const [day, setDay] = useState<number>(getDayOfWeekFromDate);
   const [editing, setEditing] = useState<{ slot: MealSlot; editor?: { meal?: Meal; replace?: boolean } } | null>(null);
   const [saving, setSaving] = useState(false);
@@ -81,12 +81,12 @@ function Schedule({ restore, generate }: { restore?: string; generate: boolean }
     {MEAL_TIME_WINDOWS.map(({ slot, startHour, endHour }) => {
       const meals = week[day]?.[slot] ?? [];
       const items = meals.map(meal => ({ meal, food: book.foods.find(f => f.id === meal.food_id) }));
-      const total = items.reduce((sum, { food, meal }) => sum + (food?.calories ?? 0) * meal.servings, 0);
+      const total = mealCalories(meals, book.foods);
+      const mealTarget = mealCalorieTarget(target, slot);
       const isEditing = editing?.slot === slot;
       const editor = isEditing ? editing.editor : undefined;
       const selectedFood = editor?.meal && book.foods.find(f => f.id === editor.meal?.food_id);
       const replacement = editor?.replace ? editor.meal : undefined;
-      const alternatives = replacement ? suggestMealReplacements(book.foods, meals, replacement).slice(0, 8) : [];
       return <Card key={slot} accent={MEAL_SLOT_COLORS[slot]}>
         <View style={styles.mealHeader}>
           <View style={styles.mealText}>
@@ -95,13 +95,14 @@ function Schedule({ restore, generate }: { restore?: string; generate: boolean }
           </View>
           <View style={[styles.mealTotal, { backgroundColor: colors.tint }]}>
             <Text style={[styles.kcal, { color: colors.accent }]}>{formatCalories(total)}</Text>
+            {mealTarget > 0 && <Text style={[styles.mealGoal, { color: colors.muted }]}>/ {formatCalories(mealTarget)}</Text>}
           </View>
           {!isEditing && <Action compact title={`Chỉnh sửa ${MEAL_SLOT_LABELS[slot]}`}
             icon={<AuthIcon name="edit" color={colors.accent} />}
             onPress={() => { setEditing({ slot }); setNotice(''); }} />}
         </View>
         {!items.length && <View style={[styles.emptyMeal, { borderTopColor: colors.line }]}>
-          <Label kind="muted">Chưa chọn món</Label>
+          <Label kind="muted">{draft && !saved ? 'Khung trống. Thêm món phù hợp với mục tiêu kcal của bữa.' : 'Chưa chọn món'}</Label>
         </View>}
         {items.map(({ meal, food }) => <View style={[styles.mealRow, { borderTopColor: colors.line }]} key={meal.food_id}>
           <View style={styles.dish}>
@@ -130,18 +131,14 @@ function Schedule({ restore, generate }: { restore?: string; generate: boolean }
               onPress={() => edit(day, slot, null, meal.food_id)} />
           </View>}
         </View>)}
-        {replacement ? <Card tinted>
-          <Label kind="heading">Đổi món · {selectedFood?.name}</Label>
-          {selectedFood && <Label kind="muted">
-            Cùng vai trò trong bữa, giữ {replacement.servings} khẩu phần, tối đa {formatCalories(selectedFood.calories * replacement.servings)}.
-          </Label>}
-          {!alternatives.length && <Label>Chưa có món cùng loại với mức kcal phù hợp trong kho.</Label>}
-          {alternatives.map(food => <Action key={food.id}
-            title={`${food.name} · ${formatCalories(food.calories * replacement.servings)}`}
-            onPress={() => updateWeek(day, slot, current =>
-              replaceMeal(current, day, slot, replacement.food_id, food.id, book.foods))} />)}
-        </Card> : editor && <MealEditor key={editor.meal?.food_id ?? 'new'} foods={book.foods} week={week} initialDay={day} initialSlot={slot}
-          fixedFood={selectedFood} initialMeal={editor.meal} onCancel={() => setEditing({ slot })} onSave={edit} />}
+        {editor && <MealEditor key={(editor.meal?.food_id ?? 'new') + (replacement ? '-replace' : '')}
+          foods={book.foods} templates={book.templates} week={week} initialDay={day} initialSlot={slot} dailyTarget={target}
+          fixedFood={replacement ? undefined : selectedFood} initialMeal={editor.meal} replace={!!replacement}
+          onCancel={() => setEditing({ slot })}
+          onSave={replacement
+            ? (d, period, meal) => updateWeek(d, period, current =>
+                replaceMeal(current, d, period, replacement.food_id, meal, book.foods, book.templates))
+            : edit} />}
         {isEditing && <View style={styles.footer}>
           {!editor && <Action compact title="Thêm món" onPress={() => setEditing({ slot, editor: {} })} />}
           <View style={styles.cancel}><Action compact title="Hủy" onPress={() => setEditing(null)} /></View>
@@ -151,7 +148,7 @@ function Schedule({ restore, generate }: { restore?: string; generate: boolean }
     {!!notice && <Label kind="muted">{notice}</Label>}
     {!draft && <Card><Label kind="heading">Thực đơn cả tuần</Label>
       <Action title="Tạo lịch mới để xem trước" disabled={!book.foods.length} onPress={() => {
-        setDraft(makeWeek(book.foods, book.profile!.daily_calorie_target, Math.floor(Math.random() * 1000))); setEditing(null); setInitialCalories({}); setSaving(false); setNotice('');
+        setDraft(makeWeek(book.foods, book.templates, book.profile!.daily_calorie_target, Math.floor(Math.random() * 1000))); setEditing(null); setInitialCalories({}); setSaving(false); setNotice('');
       }} />
       {saving ? <><Field label="Tên thực đơn" value={name} onChangeText={setName} placeholder="Ví dụ: Tuần đi học" />
         <Row><Action primary title="Lưu bản sao" onPress={bookmark} /><Action title="Hủy" onPress={() => setSaving(false)} /></Row></> :
@@ -168,6 +165,7 @@ const styles = StyleSheet.create({
   mealText: { flex: 1, minWidth: 0 },
   dishName: { fontSize: 15, fontWeight: '600', lineHeight: 20 },
   kcal: { fontSize: 13, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  mealGoal: { fontSize: 11, textAlign: 'right' },
   mealActions: { flexShrink: 0, flexDirection: 'row', alignItems: 'center', gap: 4, marginLeft: 'auto' },
   emptyMeal: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 10 },
   footer: { flexDirection: 'row', alignItems: 'center', gap: 8 },

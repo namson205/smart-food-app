@@ -29,7 +29,14 @@ export function Page({ title, subtitle, back, children }: PropsWithChildren<{ ti
 
 export function Card({ children, tinted, accent }: PropsWithChildren<{ tinted?: boolean; accent?: string }>) {
   const c = useColors();
-  return <TamaguiView style={[styles.card, { backgroundColor: tinted ? c.tint : c.card, borderColor: c.line }, accent && { borderLeftColor: accent, borderLeftWidth: 4 }]}>{children}</TamaguiView>;
+  return <TamaguiView style={[styles.card, {
+    backgroundColor: tinted ? c.tint : c.card,
+    borderTopColor: c.line,
+    borderRightColor: c.line,
+    borderBottomColor: c.line,
+    borderLeftColor: accent ?? c.line,
+    borderLeftWidth: accent ? 4 : StyleSheet.hairlineWidth,
+  }]}>{children}</TamaguiView>;
 }
 
 export function Row({ children }: PropsWithChildren) { return <View style={styles.row}>{children}</View>; }
@@ -82,7 +89,8 @@ export function Meter({ value }: { value: number }) {
 const styles = StyleSheet.create({
   page: { width: '100%', maxWidth: 700, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 20, paddingBottom: 32, gap: 14 },
   header: { gap: 6 },
-  card: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 14, padding: 16, gap: 10 },
+  card: { borderTopWidth: StyleSheet.hairlineWidth, borderRightWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderRadius: 14, padding: 16, gap: 10 },
   row: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 7 },
   title: { fontSize: 29, fontWeight: '700' }, heading: { fontSize: 19, fontWeight: '600' },
   body: { fontSize: 16, lineHeight: 23 }, muted: { fontSize: 14, lineHeight: 21 }, error: { fontSize: 14, lineHeight: 20 },

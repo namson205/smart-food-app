@@ -3,9 +3,9 @@ import { configureStore, createSlice, type PayloadAction } from '@reduxjs/toolki
 import { useSelector } from 'react-redux';
 
 import { getAuthClient, signOut } from '../services/authService';
-import { listFoods } from '../services/foodService';
+import { loadFoodCatalog } from '../services/foodService';
 import { saveInitialProfile } from '../services/profileService';
-import type { Food, Profile, SavedScheduleSnapshot } from '../types/models';
+import type { Food, MealTemplate, Profile, SavedScheduleSnapshot } from '../types/models';
 import { reconnectSavedFoods } from '../utils/catalogMigration';
 import { makeWeek, normalizeWeek } from '../utils/mealPlan';
 
@@ -13,13 +13,14 @@ export type SavedPlan = { id: string; title: string; week: SavedScheduleSnapshot
 export type Notebook = {
   profile: Profile | null;
   foods: Food[];
+  templates: MealTemplate[];
   week: SavedScheduleSnapshot;
   favorites: string[];
   plans: SavedPlan[];
 };
 
 function emptyNotebook(): Notebook {
-  return { profile: null, foods: [], week: {}, favorites: [], plans: [] };
+  return { profile: null, foods: [], templates: [], week: {}, favorites: [], plans: [] };
 }
 
 type Status = 'restoring' | 'signed_out' | 'signed_in' | 'error';
@@ -52,7 +53,7 @@ async function readNotebook(userId: string): Promise<Notebook | null> {
     throw new Error('Không đọc được sổ thực đơn.');
   }
   const { profile, foods, week, favorites, plans } = book;
-  return { profile, foods, week: normalizeWeek(week), favorites, plans: plans.map(plan => ({ ...plan, week: normalizeWeek(plan.week) })) };
+  return { profile, foods, templates: [], week: normalizeWeek(week), favorites, plans: plans.map(plan => ({ ...plan, week: normalizeWeek(plan.week) })) };
 }
 
 export function openNotebook(userId: string, profile: Profile | null) {
@@ -63,20 +64,18 @@ export function openNotebook(userId: string, profile: Profile | null) {
     try {
       const { data, error } = await getAuthClient().getSession();
       if (error || data.session?.user.id !== userId) throw error ?? new Error('Phiên đã thay đổi.');
-      const [stored, foods] = await Promise.all([
+      const [stored, { foods, templates }] = await Promise.all([
         readNotebook(userId),
-        listFoods(request.signal).catch(() => {
-          throw new Error('Chưa tải được kho món. Hãy kiểm tra kết nối và thử lại.');
-        }),
+        loadFoodCatalog(request.signal),
       ]);
       if (request.signal.aborted) return;
-      const book = reconnectSavedFoods(stored ?? emptyNotebook(), foods);
+      const book = { ...reconnectSavedFoods(stored ?? emptyNotebook(), foods), templates };
       // Recover profiles stored locally before onboarding saved them to Supabase.
       const resolvedProfile = profile ?? (book.profile?.id === userId
         ? await saveInitialProfile(book.profile, data.session.access_token, request.signal)
         : null);
       if (request.signal.aborted) return;
-      if (!stored && resolvedProfile) book.week = makeWeek(book.foods, resolvedProfile.daily_calorie_target);
+      if (!stored && resolvedProfile) book.week = makeWeek(book.foods, book.templates, resolvedProfile.daily_calorie_target);
       if (foods.length && (stored || resolvedProfile)) {
         await AsyncStorage.setItem(notebookKey(userId), JSON.stringify({ ...book, profile: resolvedProfile }));
       }
@@ -127,7 +126,7 @@ export function completeOnboarding(profile: Profile) {
     if (error || data.session?.user.id !== profile.id) throw new Error('Vui lòng đăng nhập lại.');
     try {
       const saved = await saveInitialProfile(profile, data.session.access_token);
-      return { ...book, profile: saved, week: makeWeek(book.foods, saved.daily_calorie_target) };
+      return { ...book, profile: saved, week: makeWeek(book.foods, book.templates, saved.daily_calorie_target) };
     } catch {
       throw new Error('Chưa lưu được hồ sơ lên Supabase. Vui lòng thử lại.');
     }

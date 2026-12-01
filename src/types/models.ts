@@ -69,6 +69,7 @@ export interface Food {
   name: string;
   category: string; // 'Món chính' | 'Món phụ' | 'Tráng miệng' | 'Nước uống' | 'Món ăn sáng'
   meal_role?: MealRole | null;
+  meal_slots?: MealSlot[];
   portion_label?: string | null;
   calories: number; // kcal / khẩu phần
   protein: number;  // gram
@@ -128,6 +129,14 @@ export type MealSlot = 'MORNING' | 'LUNCH' | 'AFTERNOON' | 'DINNER';
  */
 export type MealItem = { food_id: string; servings: number };
 export type SavedScheduleSnapshot = Record<string, Partial<Record<MealSlot, MealItem[]>>>;
+
+export interface MealTemplate {
+  id: string;
+  name: string;
+  kind: 'standalone' | 'rice';
+  meal_slots: MealSlot[];
+  meal_template_items: { food_id: string; position: number; is_optional: boolean }[];
+}
 
 export type WeeklyScheduleSnapshot = {
   [dayOfWeek: string]: Partial<Record<MealSlot, Food>>;
