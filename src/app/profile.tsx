@@ -1,13 +1,13 @@
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { AppText as Text } from '../components/AppText';
 import { AuthIcon } from '../components/auth/AuthIcon';
-import { Action, Card, Label, Page, useColors } from '../components/ui';
+import { Action, Card, Label, Page, cardShadow, lightColors as colors } from '../components/ui';
 import { signOutAccount, useSession } from '../store/auth';
 import { formatCalories } from '../utils/nutritionCalculator';
 
 export default function ProfileScreen() {
   const { book, email } = useSession();
-  const colors = useColors();
   const profile = book.profile;
   if (!profile) return null;
 
@@ -43,7 +43,7 @@ export default function ProfileScreen() {
           {profile.goal_type !== 'MAINTAIN' && <Label kind="muted">Trong {profile.target_weeks} tuần</Label>}
         </View>
         <View style={styles.goalNumber}>
-          <Text style={[styles.target, { color: colors.accent }]}>{formatCalories(profile.daily_calorie_target)}</Text>
+          <Text style={[styles.target, { color: colors.ink }]}>{formatCalories(profile.daily_calorie_target)}</Text>
           <Label kind="muted">mỗi ngày</Label>
         </View>
       </View>
@@ -87,7 +87,10 @@ export default function ProfileScreen() {
 
 const styles = StyleSheet.create({
   identity: {
-    backgroundColor: '#24543b',
+    backgroundColor: colors.card,
+    borderColor: colors.line,
+    borderWidth: StyleSheet.hairlineWidth,
+    boxShadow: cardShadow,
     borderRadius: 16,
     padding: 18,
     flexDirection: 'row',
@@ -100,12 +103,12 @@ const styles = StyleSheet.create({
     borderRadius: 28,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#dbeac8',
+    backgroundColor: colors.tint,
   },
-  initials: { color: '#24543b', fontSize: 21, fontWeight: '700' },
+  initials: { color: colors.ink, fontSize: 21, fontWeight: '700' },
   content: { flex: 1, minWidth: 0, gap: 3 },
-  profileName: { color: '#fff', fontSize: 22, lineHeight: 28, fontWeight: '700' },
-  contact: { color: '#e1efdf', fontSize: 14, lineHeight: 20 },
+  profileName: { color: colors.ink, fontSize: 22, lineHeight: 28, fontWeight: '700' },
+  contact: { color: colors.ink, fontSize: 14, lineHeight: 20 },
   goalRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12 },
   goalNumber: { alignItems: 'flex-end', marginLeft: 'auto' },
   target: { fontSize: 21, fontWeight: '700', fontVariant: ['tabular-nums'] },

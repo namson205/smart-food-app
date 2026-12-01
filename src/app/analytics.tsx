@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { AppText as Text } from '../components/AppText';
 import { Action, Card, Label, Page, Row, useColors } from '../components/ui';
 import { useSession } from '../store/auth';
 import { DAY_OF_WEEK_LABELS, MEAL_SLOT_LABELS, MEAL_TIME_WINDOWS } from '../types/models';
@@ -65,7 +66,7 @@ export default function Analytics() {
     <Card tinted>
       <View style={styles.summaryHeader}>
         <Label kind="muted">{weekly ? 'Trung bình tuần này' : 'Kcal hôm nay'}</Label>
-        {goal && <Text style={[styles.goalBadge, { backgroundColor: colors.accent, color: colors.onAccent }]}>{goal}</Text>}
+        {goal && <Text style={[styles.goalBadge, { backgroundColor: colors.tint, color: colors.ink }]}>{goal}</Text>}
       </View>
       {planned.length > 0 ? <>
         <View style={styles.summaryValue}>

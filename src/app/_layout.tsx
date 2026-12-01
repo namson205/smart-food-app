@@ -3,14 +3,20 @@ import { createTamagui, TamaguiProvider } from '@tamagui/core';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { useColorScheme } from 'react-native';
 import { Provider } from 'react-redux';
-import { Action, Page } from '../components/ui';
+import { Action, Page, ProfileAvailableContext } from '../components/ui';
 import { closeNotebook, openNotebook, store, useSession } from '../store/auth';
 import { retryAuthRestore, retryProfile, startAuth } from '../store/authSession';
 import { store as authStore } from '../store';
 
-const config = createTamagui(defaultConfig);
+const config = createTamagui({
+  ...defaultConfig,
+  settings: {
+    ...defaultConfig.settings,
+    shouldAddPrefersColorThemes: false,
+    fastSchemeChange: false,
+  },
+});
 
 function Routes() {
   const { status, book, userId: notebookUserId, error: notebookError } = useSession();
@@ -49,21 +55,23 @@ function Routes() {
     return <Page title="SmartFood" subtitle="Đang mở sổ thực đơn…" />;
   }
   const signedIn = Boolean(userId);
-  return <Stack screenOptions={{ headerShown: false }}>
-    <Stack.Screen name="index" />
-    <Stack.Protected guard={!signedIn}>
-      <Stack.Screen name="(auth)/login" /><Stack.Screen name="(auth)/register" />
-    </Stack.Protected>
-    <Stack.Protected guard={signedIn && !book.profile}><Stack.Screen name="(auth)/onboarding" /></Stack.Protected>
-    <Stack.Protected guard={signedIn && !!book.profile}>
-      <Stack.Screen name="(tabs)" /><Stack.Screen name="food/[id]" /><Stack.Screen name="analytics" /><Stack.Screen name="profile" />
-    </Stack.Protected>
-  </Stack>;
+  const profileAvailable = signedIn && !!book.profile;
+  return <ProfileAvailableContext.Provider value={profileAvailable}>
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="index" />
+      <Stack.Protected guard={!signedIn}>
+        <Stack.Screen name="(auth)/login" /><Stack.Screen name="(auth)/register" />
+      </Stack.Protected>
+      <Stack.Protected guard={signedIn && !book.profile}><Stack.Screen name="(auth)/onboarding" /></Stack.Protected>
+      <Stack.Protected guard={profileAvailable}>
+        <Stack.Screen name="(tabs)" /><Stack.Screen name="food/[id]" /><Stack.Screen name="analytics" /><Stack.Screen name="profile" />
+      </Stack.Protected>
+    </Stack>
+  </ProfileAvailableContext.Provider>;
 }
 
 export default function RootLayout() {
-  const theme = useColorScheme() === 'dark' ? 'dark' : 'light';
-  return <Provider store={store}><TamaguiProvider config={config} defaultTheme={theme}>
-    <StatusBar style={theme === 'dark' ? 'light' : 'dark'} /><Routes />
+  return <Provider store={store}><TamaguiProvider config={config} defaultTheme="light">
+    <StatusBar style="dark" /><Routes />
   </TamaguiProvider></Provider>;
 }
