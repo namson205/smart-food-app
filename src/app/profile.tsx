@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText as Text } from '../components/AppText';
 import { AuthIcon } from '../components/auth/AuthIcon';
-import { Action, Card, Label, Page, cardShadow, lightColors as colors } from '../components/ui';
+import { Action, Card, Label, MetricGrid, Page, cardShadow, lightColors as colors } from '../components/ui';
 import { signOutAccount, useSession } from '../store/auth';
 import { formatCalories } from '../utils/nutritionCalculator';
 
@@ -35,7 +35,7 @@ export default function ProfileScreen() {
       </View>
     </View>
 
-    <Card tinted>
+    <Card>
       <Label kind="heading">Mục tiêu cá nhân</Label>
       <View style={styles.goalRow}>
         <View style={styles.content}>
@@ -51,12 +51,7 @@ export default function ProfileScreen() {
 
     <Card>
       <Label kind="heading">Chỉ số cơ thể</Label>
-      <View style={styles.metrics}>
-        {metrics.map(({ label, value }) => <View key={label} style={[styles.metric, { backgroundColor: colors.background }]}>
-          <Label kind="muted">{label}</Label>
-          <Text style={[styles.itemTitle, { color: colors.ink }]}>{value}</Text>
-        </View>)}
-      </View>
+      <MetricGrid items={metrics} />
     </Card>
 
     <Card>
@@ -98,9 +93,9 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   avatar: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
+    width: 62,
+    height: 62,
+    borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.tint,
@@ -111,9 +106,7 @@ const styles = StyleSheet.create({
   contact: { color: colors.ink, fontSize: 14, lineHeight: 20 },
   goalRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12 },
   goalNumber: { alignItems: 'flex-end', marginLeft: 'auto' },
-  target: { fontSize: 21, fontWeight: '700', fontVariant: ['tabular-nums'] },
-  metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  metric: { flex: 1, minWidth: 84, borderRadius: 10, padding: 9, gap: 4 },
+  target: { fontSize: 24, fontWeight: '700', fontVariant: ['tabular-nums'] },
   listRow: {
     minHeight: 58,
     paddingVertical: 9,

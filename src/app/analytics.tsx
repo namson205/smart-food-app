@@ -63,7 +63,7 @@ export default function Analytics() {
   return <Page back title="Thống kê dinh dưỡng" subtitle="Ước tính theo thực đơn đang áp dụng">
     <Row>{periods.map(option => <Action compact key={option} selected={option === period}
       title={option} onPress={() => setPeriod(option)} />)}</Row>
-    <Card tinted>
+    <Card>
       <View style={styles.summaryHeader}>
         <Label kind="muted">{weekly ? 'Trung bình tuần này' : 'Kcal hôm nay'}</Label>
         {goal && <Text style={[styles.goalBadge, { backgroundColor: colors.tint, color: colors.ink }]}>{goal}</Text>}
@@ -116,12 +116,12 @@ export default function Analytics() {
       </>}
     </Card> : <Card>
       <Label kind="heading">Kcal theo bữa</Label>
-      {MEAL_TIME_WINDOWS.map(({ slot }) => <Row key={slot}>
+      {MEAL_TIME_WINDOWS.map(({ slot }) => <View key={slot} style={styles.dataRow}>
         <Label>{MEAL_SLOT_LABELS[slot]}</Label>
         <Label kind="muted">{todayMeals[slot]?.length
           ? formatCalories(mealCalories(book.week[today]?.[slot] ?? [], book.foods))
           : 'Chưa có món'}</Label>
-      </Row>)}
+      </View>)}
     </Card>}
 
     <Action title={weekly ? `Mở thực đơn ${DAY_OF_WEEK_LABELS[selectedDay].toLocaleLowerCase('vi-VN')}` : 'Mở thực đơn hôm nay'}
@@ -134,13 +134,10 @@ export default function Analytics() {
           {macros.filter(macro => macro.energy > 0).map(macro => <View key={macro.label}
             style={{ flex: macro.energy / macroEnergy, backgroundColor: macro.color }} />)}
         </View>
-        <Row>
-          {macros.map(macro => <View key={macro.label} style={styles.macroItem}>
-            <View style={[styles.macroDot, { backgroundColor: macro.color }]} />
-            <Label>{macro.label} {Math.round(100 * macro.energy / macroEnergy)}%</Label>
-            <Label kind="muted">({Math.round(macro.grams / planned.length)} g)</Label>
-          </View>)}
-        </Row>
+        {macros.map(macro => <View key={macro.label} style={styles.dataRow}>
+          <View style={styles.legend}><View style={[styles.macroDot, { backgroundColor: macro.color }]} /><Label>{macro.label}</Label></View>
+          <Text style={[styles.macroValue, { color: colors.ink }]}>{Math.round(macro.grams / planned.length)} g · {Math.round(100 * macro.energy / macroEnergy)}%</Text>
+        </View>)}
         <Label kind="muted">{macroNote}</Label>
       </> : <Label kind="muted">Chưa có dữ liệu để tính tỷ lệ năng lượng.</Label>}
     </Card>}
@@ -153,7 +150,9 @@ const styles = StyleSheet.create({
   summaryValue: { flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', gap: 7 },
   calorieNumber: { fontSize: 36, fontWeight: '700', fontVariant: ['tabular-nums'] },
   macroBar: { height: 12, flexDirection: 'row', borderRadius: 6, overflow: 'hidden' },
-  macroItem: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 5 },
+  dataRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingVertical: 4 },
+  legend: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  macroValue: { fontSize: 15, fontWeight: '600', fontVariant: ['tabular-nums'] },
   macroDot: { width: 8, height: 8, borderRadius: 4 },
   chart: { flexDirection: 'row', gap: 2, position: 'relative' },
   targetLine: { position: 'absolute', left: 0, right: 0, borderTopWidth: 1, borderStyle: 'dashed', zIndex: 1 },

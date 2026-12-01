@@ -4,7 +4,7 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Provider } from 'react-redux';
-import { Action, Page, ProfileAvailableContext } from '../components/ui';
+import { Action, Page, ProfileAvailableContext, StatusCard } from '../components/ui';
 import { closeNotebook, openNotebook, store, useSession } from '../store/auth';
 import { retryAuthRestore, retryProfile, startAuth } from '../store/authSession';
 import { store as authStore } from '../store';
@@ -36,23 +36,29 @@ function Routes() {
   }, [userId, profile, profileResolved, notebookAttempt]);
 
   if (auth.session.status === 'restoring' && auth.session.error) return (
-    <Page title="Chưa mở được phiên" subtitle={auth.session.error.message}>
-      <Action title="Thử lại" onPress={retryAuthRestore} />
+    <Page title="SmartFood">
+      <StatusCard icon="lock" title="Chưa mở được phiên" detail={auth.session.error.message}>
+        <Action primary title="Thử lại" onPress={retryAuthRestore} />
+      </StatusCard>
     </Page>
   );
   if (userId && auth.profile.status === 'error') return (
-    <Page title="Chưa tải được hồ sơ" subtitle={auth.profile.error.message}>
-      <Action title="Thử lại" onPress={retryProfile} />
+    <Page title="SmartFood">
+      <StatusCard icon="person" title="Chưa tải được hồ sơ" detail={auth.profile.error.message}>
+        <Action primary title="Thử lại" onPress={retryProfile} />
+      </StatusCard>
     </Page>
   );
   if (userId && profileResolved && status === 'error') return (
-    <Page title="Chưa mở được sổ thực đơn" subtitle={notebookError ?? "Hãy kiểm tra kết nối và thử lại."}>
-      <Action title="Thử lại" onPress={() => setNotebookAttempt(value => value + 1)} />
+    <Page title="SmartFood">
+      <StatusCard icon="calendar" title="Chưa mở được sổ thực đơn" detail={notebookError ?? 'Hãy kiểm tra kết nối và thử lại.'}>
+        <Action primary title="Thử lại" onPress={() => setNotebookAttempt(value => value + 1)} />
+      </StatusCard>
     </Page>
   );
   if (auth.session.status === 'restoring' || (!userId && notebookUserId) ||
     (userId && (!profileResolved || status !== 'signed_in' || notebookUserId !== userId))) {
-    return <Page title="SmartFood" subtitle="Đang mở sổ thực đơn…" />;
+    return <Page title="SmartFood"><StatusCard icon="loading" title="Đang mở sổ thực đơn…" /></Page>;
   }
   const signedIn = Boolean(userId);
   const profileAvailable = signedIn && !!book.profile;

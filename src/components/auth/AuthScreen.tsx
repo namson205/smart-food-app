@@ -1,8 +1,8 @@
 import { router } from 'expo-router';
 import { useRef, useState, type ComponentRef } from 'react';
-import { Keyboard, TextInput } from 'react-native';
+import { Image, Keyboard, StyleSheet, TextInput, View } from 'react-native';
 import { signIn, signUp } from '../../services/authService';
-import { Action, Card, Label, Page, Row, useColors } from '../ui';
+import { Action, Card, Label, Page, StatusCard, lightColors as colors } from '../ui';
 import { AuthField } from './AuthField';
 import { AuthIcon } from './AuthIcon';
 
@@ -10,7 +10,6 @@ type FieldErrors = Partial<Record<'email' | 'password' | 'repeat' | 'submit', st
 
 export function AuthScreen({ mode }: { mode: 'login' | 'register' }) {
   const register = mode === 'register';
-  const colors = useColors();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [repeat, setRepeat] = useState('');
@@ -73,27 +72,39 @@ export function AuthScreen({ mode }: { mode: 'login' | 'register' }) {
     setErrors(previous => ({ ...previous, [field]: undefined, submit: undefined }));
   }
 
-  return <Page title="SmartFood" subtitle="Món Việt và thực đơn của bạn">
+  if (confirmation) return <Page title="Xác nhận email">
+    <StatusCard icon="email" title="Kiểm tra hộp thư" detail={`Mở thư tại ${email.trim()} để xác nhận tài khoản, rồi quay lại đăng nhập.`}>
+      <Action primary title="Quay lại đăng nhập" onPress={() => router.replace('/login')} />
+    </StatusCard>
+  </Page>;
+
+  return <Page title={register ? 'Tạo tài khoản' : 'Đăng nhập'}>
+    <View style={styles.brand}>
+      <View style={styles.brandText}><AuthIcon name="bowl" color={colors.accent} size={24} />
+        <Label kind="heading">SmartFood</Label><Label kind="muted">Món Việt và thực đơn của bạn</Label>
+      </View>
+      <Image accessible={false} source={require('../../../assets/bun-thit-nuong.jpg')} resizeMode="cover" style={styles.photo} />
+    </View>
     <Card>
-      <Row><AuthIcon name="bowl" color={colors.accent} /><Label kind="heading">{confirmation ? 'Xác nhận email' : register ? 'Tạo tài khoản' : 'Đăng nhập'}</Label></Row>
-      {confirmation ? <>
-        <Label>Hãy mở thư tại {email.trim()} để xác nhận tài khoản, rồi quay lại đăng nhập.</Label>
-        <Action title="Quay lại đăng nhập" onPress={() => router.replace('/login')} />
-      </> : <>
-        <AuthField label="Email" inputRef={emailRef} value={email} editable={!busy} placeholder="ban@example.com"
-                        onChangeText={value => update('email', value)} error={errors.email} keyboardType="email-address"
-                        autoComplete="email" returnKeyType="next" onSubmitEditing={() => passwordRef.current?.focus()} />
-                      <AuthField label="Mật khẩu" password inputRef={passwordRef} value={password} editable={!busy}
-                        placeholder={register ? 'Ít nhất 6 ký tự' : '••••••••'} onChangeText={value => update('password', value)}
-                        error={errors.password} autoComplete={register ? 'new-password' : 'current-password'}
-                        returnKeyType={register ? 'next' : 'go'} onSubmitEditing={register ? () => repeatRef.current?.focus() : submit} />
-                      {register && <AuthField label="Xác nhận mật khẩu" password inputRef={repeatRef} value={repeat} editable={!busy}
-                        placeholder="Cùng mật khẩu ở trên" onChangeText={value => update('repeat', value)} error={errors.repeat}
-                        autoComplete="new-password" returnKeyType="go" onSubmitEditing={submit} />}
-        {!!errors.submit && <Label kind="error">{errors.submit}</Label>}
-        <Action primary disabled={busy} title={register ? 'Tạo tài khoản' : 'Đăng nhập'} onPress={submit} />
-        <Action disabled={busy} title={register ? 'Đã có tài khoản? Đăng nhập' : 'Chưa có tài khoản? Đăng ký'} onPress={() => router.replace(register ? '/login' : '/register')} />
-      </>}
+      <AuthField label="Email" inputRef={emailRef} value={email} editable={!busy} placeholder="ban@example.com"
+        onChangeText={value => update('email', value)} error={errors.email} keyboardType="email-address"
+        autoComplete="email" returnKeyType="next" onSubmitEditing={() => passwordRef.current?.focus()} />
+      <AuthField label="Mật khẩu" password inputRef={passwordRef} value={password} editable={!busy}
+        placeholder={register ? 'Ít nhất 6 ký tự' : '••••••••'} onChangeText={value => update('password', value)}
+        error={errors.password} autoComplete={register ? 'new-password' : 'current-password'}
+        returnKeyType={register ? 'next' : 'go'} onSubmitEditing={register ? () => repeatRef.current?.focus() : submit} />
+      {register && <AuthField label="Xác nhận mật khẩu" password inputRef={repeatRef} value={repeat} editable={!busy}
+        placeholder="Cùng mật khẩu ở trên" onChangeText={value => update('repeat', value)} error={errors.repeat}
+        autoComplete="new-password" returnKeyType="go" onSubmitEditing={submit} />}
+      {!!errors.submit && <Label kind="error">{errors.submit}</Label>}
+      <Action primary disabled={busy} title={register ? 'Tạo tài khoản' : 'Đăng nhập'} onPress={submit} />
+      <Action disabled={busy} title={register ? 'Đã có tài khoản? Đăng nhập' : 'Chưa có tài khoản? Đăng ký'} onPress={() => router.replace(register ? '/login' : '/register')} />
     </Card>
   </Page>;
 }
+
+const styles = StyleSheet.create({
+  brand: { flexDirection: 'row', borderRadius: 20, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line, backgroundColor: colors.card },
+  brandText: { flex: 1, minWidth: 0, padding: 16, justifyContent: 'center', gap: 4 },
+  photo: { width: '42%', height: 'auto', minHeight: 112, alignSelf: 'stretch' },
+});

@@ -5,33 +5,39 @@ import { formatCalories, getDayOfWeekFromDate } from '../utils/nutritionCalculat
 import { AppText as Text } from './AppText';
 import { cardShadow, lightColors as colors } from './ui';
 
+function dateInWeek(now: Date, day: number) {
+  const date = new Date(now);
+  date.setDate(now.getDate() + day - getDayOfWeekFromDate(now));
+  return date;
+}
+
+export function WeekPicker({ day, onDayChange, now = new Date() }: {
+  day: number; onDayChange: (day: number) => void; now?: Date;
+}) {
+  return <View style={styles.week}>
+    {days.map(value => {
+      const date = dateInWeek(now, value);
+      const selected = value === day;
+      return <Pressable key={value} accessibilityRole="button" accessibilityState={{ selected }}
+        accessibilityLabel={DAY_OF_WEEK_LABELS[value] + ', ' + date.toLocaleDateString('vi-VN')}
+        onPress={() => onDayChange(value)} style={({ pressed }) => [
+          styles.day, selected && styles.selectedDay, pressed && styles.pressed,
+        ]}>
+        <Text style={styles.weekday}>{value === 8 ? 'CN' : 'T' + value}</Text>
+        <Text style={styles.date}>{date.getDate()}</Text>
+      </Pressable>;
+    })}
+  </View>;
+}
+
 export function ScheduleOverview({ day, onDayChange, calories, target }: {
   day: number; onDayChange: (day: number) => void; calories: number; target: number;
 }) {
   const now = new Date();
-  const today = getDayOfWeekFromDate(now);
-  const week = days.map(value => {
-    const date = new Date(now);
-    date.setDate(now.getDate() + value - today);
-    return { value, date };
-  });
-  const selectedDate = week.find(item => item.value === day)!.date;
+  const selectedDate = dateInWeek(now, day);
   const progress = target > 0 ? Math.min(100, calories / target * 100) : 0;
-
   return <>
-    <View style={styles.week}>
-      {week.map(({ value, date }) => {
-        const selected = value === day;
-        return <Pressable key={value} accessibilityRole="button" accessibilityState={{ selected }}
-          accessibilityLabel={DAY_OF_WEEK_LABELS[value] + ', ' + date.toLocaleDateString('vi-VN')}
-          onPress={() => onDayChange(value)} style={({ pressed }) => [
-            styles.day, selected && styles.selectedDay, pressed && styles.pressed,
-          ]}>
-          <Text style={styles.weekday}>{value === 8 ? 'CN' : 'T' + value}</Text>
-          <Text style={styles.date}>{date.getDate()}</Text>
-        </Pressable>;
-      })}
-    </View>
+    <WeekPicker day={day} onDayChange={onDayChange} now={now} />
     <View style={styles.summary}>
       <View style={styles.summaryText}>
         <Text style={styles.dayLabel}>{DAY_OF_WEEK_LABELS[day]} · Tháng {selectedDate.getMonth() + 1}</Text>

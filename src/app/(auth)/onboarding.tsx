@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Action, Card, Field, Label, Page, Row } from '../../components/ui';
+import { Action, Card, Field, Label, Meter, MetricGrid, Page, Row } from '../../components/ui';
 import { completeOnboarding, signOutAccount, useSession } from '../../store/auth';
 import { ACTIVITY_LEVEL_OPTIONS, type Profile } from '../../types/models';
 import { numberInput } from '../../utils/mealPlan';
@@ -82,6 +82,7 @@ export default function Onboarding() {
   }
 
   return <Page title={step === 1 ? 'Hồ sơ của bạn' : 'Mục tiêu của bạn'} subtitle={`Bước ${step} / 2 · Thiết lập thực đơn đầu tiên`}>
+    <Meter value={step * 50} />
     {step === 1 ? <Card>
       <Label kind="muted">{email}</Label>
       <Field label="Họ tên" placeholder="Ví dụ: Nguyễn Minh" value={name} error={errors.name}
@@ -108,8 +109,8 @@ export default function Onboarding() {
       <Field label="Thời gian (tuần)" placeholder="Ví dụ: 8" value={weeks} error={errors.weeks}
         onChangeText={value => update('weeks', setWeeks, value)} keyboardType="number-pad" />
       {!!errors.goal && <Label kind="error">{errors.goal}</Label>}
-      <Label kind="muted">Ước tính mỗi ngày</Label><Label>BMR khi nghỉ: {formatCalories(result.bmr)}</Label>
-      <Label>TDEE theo vận động: {formatCalories(result.tdee)}</Label>
+      <Label kind="heading">Ước tính mỗi ngày</Label>
+      <MetricGrid items={[{ label: 'BMR khi nghỉ', value: formatCalories(result.bmr) }, { label: 'TDEE theo vận động', value: formatCalories(result.tdee) }]} />
       {validGoal && <Label kind="heading">Mục tiêu: {formatCalories(result.dailyCalorieTarget)}</Label>}
       {validGoal && result.isWarning && <Label kind="error">Mục tiêu chênh hơn 1.000 kcal/ngày so với TDEE. Hãy xem lại số kg hoặc thời gian.</Label>}
     </Card>}

@@ -1,6 +1,8 @@
 import Svg, { Path } from 'react-native-svg';
 
 const paths = {
+  search: 'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0z M15 15l6 6',
+  filter: 'M3 6h7m4 0h7M3 12h12m4 0h2M3 18h3m4 0h11M10 4v4m5 2v4m-9 2v4',
   home: 'M3 11l9-8 9 8 M5 10v11h5v-7h4v7h5V10',
   calendar: 'M3 5h18v16H3z M7 3v4m10-4v4M3 10h18M7 14h3m3 0h3',
   chat: 'M3 4h18v13H9l-6 4V4z M7 9h10m-10 4h6',
