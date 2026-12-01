@@ -1,11 +1,12 @@
 import { useState } from 'react';
+import { StartDatePicker } from '../../components/StartDatePicker';
 import { Action, Card, Field, Label, Meter, MetricGrid, Page, Row } from '../../components/ui';
 import { completeOnboarding, signOutAccount, useSession } from '../../store/auth';
 import { ACTIVITY_LEVEL_OPTIONS, type Profile } from '../../types/models';
 import { numberInput } from '../../utils/mealPlan';
 import { calculateFullNutrition, formatCalories } from '../../utils/nutritionCalculator';
 
-type FieldName = 'name' | 'phone' | 'age' | 'height' | 'weight' | 'kg' | 'weeks';
+type FieldName = 'name' | 'phone' | 'age' | 'height' | 'weight' | 'kg' | 'weeks' | 'startOn';
 type FormErrors = Partial<Record<FieldName | 'goal', string>>;
 
 export default function Onboarding() {
@@ -20,6 +21,7 @@ export default function Onboarding() {
   const [activity, setActivity] = useState<Profile['activity_level']>(1.2);
   const [goal, setGoal] = useState<Profile['goal_type']>('MAINTAIN');
   const [kg, setKg] = useState('');
+  const [startOn, setStartOn] = useState<Date>();
   const [weeks, setWeeks] = useState('4');
   const [errors, setErrors] = useState<FormErrors>({});
   const goalKg = numberInput(kg);
@@ -63,6 +65,9 @@ export default function Onboarding() {
 
   async function finish() {
     const nextErrors: FormErrors = {};
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    if (startOn && startOn < today) nextErrors.startOn = 'Chọn ngày bắt đầu từ hôm nay trở đi.';
     if (!validWeeks) nextErrors.weeks = weeks.trim()
       ? 'Nhập số tuần nguyên lớn hơn 0.' : 'Vui lòng nhập số tuần.';
     if (!validKg) {
@@ -78,7 +83,7 @@ export default function Onboarding() {
     if (!userId) { setErrors({ goal: 'Vui lòng đăng nhập lại.' }); return; }
     const profile: Profile = { ...measurements, id: userId, full_name: name.trim(), email,
       phone: phone.trim(), goal_type: goal, bmr: result.bmr, tdee: result.tdee, daily_calorie_target: result.dailyCalorieTarget };
-    await completeOnboarding(profile);
+    await completeOnboarding(profile, startOn);
   }
 
   return <Page title={step === 1 ? 'Hồ sơ của bạn' : 'Mục tiêu của bạn'} subtitle={`Bước ${step} / 2 · Thiết lập thực đơn đầu tiên`}>
@@ -99,7 +104,6 @@ export default function Onboarding() {
         <Action compact key={g} title={g === 'FEMALE' ? 'Nữ' : 'Nam'} selected={gender === g} onPress={() => setGender(g)} />)}</Row>
       <Label>Mức vận động</Label><Row>{ACTIVITY_LEVEL_OPTIONS.map(a =>
         <Action compact key={a.value} title={a.label} selected={activity === a.value} onPress={() => setActivity(a.value)} />)}</Row>
-      <Label kind="muted">{ACTIVITY_LEVEL_OPTIONS.find(a => a.value === activity)?.description}</Label>
     </Card> : <Card>
       <Row>{(['LOSE','MAINTAIN','GAIN'] as const).map((g, i) =>
         <Action compact key={g} selected={goal === g} title={['Giảm cân','Duy trì','Tăng cân'][i]}
@@ -108,10 +112,14 @@ export default function Onboarding() {
         placeholder="Ví dụ: 2" error={errors.kg} onChangeText={value => update('kg', setKg, value)} keyboardType="decimal-pad" />}
       <Field label="Thời gian (tuần)" placeholder="Ví dụ: 8" value={weeks} error={errors.weeks}
         onChangeText={value => update('weeks', setWeeks, value)} keyboardType="number-pad" />
+      <StartDatePicker value={startOn} error={errors.startOn} onChange={date => {
+        setStartOn(date);
+        setErrors(previous => ({ ...previous, startOn: undefined }));
+      }} />
       {!!errors.goal && <Label kind="error">{errors.goal}</Label>}
       <Label kind="heading">Ước tính mỗi ngày</Label>
       <MetricGrid items={[{ label: 'BMR khi nghỉ', value: formatCalories(result.bmr) }, { label: 'TDEE theo vận động', value: formatCalories(result.tdee) }]} />
-      {validGoal && <Label kind="heading">Mục tiêu: {formatCalories(result.dailyCalorieTarget)}</Label>}
+      {validGoal && <Label kind="heading">Mục tiêu: {formatCalories(result.dailyCalorieTarget)} / ngày</Label>}
       {validGoal && result.isWarning && <Label kind="error">Mục tiêu chênh hơn 1.000 kcal/ngày so với TDEE. Hãy xem lại số kg hoặc thời gian.</Label>}
     </Card>}
     <Action primary title={step === 1 ? 'Tiếp tục' : 'Hoàn tất và tạo thực đơn'} onPress={step === 1 ? next : finish} />

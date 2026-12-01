@@ -30,17 +30,30 @@ export function WeekPicker({ day, onDayChange, now = new Date() }: {
   </View>;
 }
 
-export function ScheduleOverview({ day, onDayChange, calories, target }: {
-  day: number; onDayChange: (day: number) => void; calories: number; target: number;
+export function ScheduleOverview({ dates, enabledDates, selectedDate, onDateChange, calories, target }: {
+  dates: Date[]; enabledDates: Date[]; selectedDate: Date; onDateChange: (date: Date) => void; calories: number; target: number;
 }) {
-  const now = new Date();
-  const selectedDate = dateInWeek(now, day);
+  const day = getDayOfWeekFromDate(selectedDate);
   const progress = target > 0 ? Math.min(100, calories / target * 100) : 0;
   return <>
-    <WeekPicker day={day} onDayChange={onDayChange} now={now} />
+    <View style={styles.week}>
+      {dates.map(date => {
+        const weekday = getDayOfWeekFromDate(date);
+        const disabled = !enabledDates.includes(date);
+        const selected = !disabled && date.getTime() === selectedDate.getTime();
+        return <Pressable key={date.getTime()} disabled={disabled} accessibilityRole="button" accessibilityState={{ selected, disabled }}
+          accessibilityLabel={date.toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'numeric' })}
+          onPress={() => onDateChange(date)} style={({ pressed }) => [
+            styles.day, selected && styles.selectedDay, disabled && styles.unavailable, pressed && styles.pressed,
+          ]}>
+          <Text style={styles.weekday}>{weekday === 8 ? 'CN' : 'T' + weekday}</Text>
+          <Text style={styles.date}>{date.getDate()}</Text>
+        </Pressable>;
+      })}
+    </View>
     <View style={styles.summary}>
       <View style={styles.summaryText}>
-        <Text style={styles.dayLabel}>{DAY_OF_WEEK_LABELS[day]} · Tháng {selectedDate.getMonth() + 1}</Text>
+        <Text style={styles.dayLabel}>{DAY_OF_WEEK_LABELS[day]} · {selectedDate.toLocaleDateString('vi-VN')}</Text>
         <Text style={styles.total}>{calories.toLocaleString('vi-VN')}<Text style={styles.unit}> kcal</Text></Text>
         {target > 0 && <>
           <View style={styles.track}>
@@ -60,6 +73,7 @@ const styles = StyleSheet.create({
   week: { flexDirection: 'row', backgroundColor: colors.tint, padding: 4, borderRadius: 18 },
   day: { flex: 1, minWidth: 0, minHeight: 56, borderRadius: 14, paddingVertical: 6, alignItems: 'center', justifyContent: 'center', gap: 3 },
   selectedDay: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.ink },
+  unavailable: { opacity: 0.4 },
   pressed: { opacity: 0.78 },
   weekday: { fontSize: 11, fontWeight: '600', color: colors.muted },
   date: { fontSize: 17, fontWeight: '700', color: colors.ink, fontVariant: ['tabular-nums'] },

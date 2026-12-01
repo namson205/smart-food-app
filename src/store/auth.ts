@@ -4,20 +4,25 @@ import { useSelector } from 'react-redux';
 
 import { getAuthClient, signOut } from '../services/authService';
 import { loadFoodCatalog } from '../services/foodService';
+import { createCloudNotebook, readCloudNotebook, updateCloudNotebook, type NotebookContent } from '../services/notebookService';
 import { saveInitialProfile } from '../services/profileService';
-import type { Food, MealTemplate, Profile, SavedScheduleSnapshot } from '../types/models';
+import type { Food, MealTemplate, Profile } from '../types/models';
 import { reconnectSavedFoods } from '../utils/catalogMigration';
 import { makeWeek, normalizeWeek } from '../utils/mealPlan';
 
-export type SavedPlan = { id: string; title: string; week: SavedScheduleSnapshot };
-export type Notebook = {
+export type Notebook = NotebookContent & {
   profile: Profile | null;
   foods: Food[];
   templates: MealTemplate[];
-  week: SavedScheduleSnapshot;
-  favorites: string[];
-  plans: SavedPlan[];
+  revision?: number;
 };
+
+function startScheduleTracking(book: Notebook): Notebook {
+  if (!book.scheduleAppliedAt && Object.values(book.week).some(day => Object.values(day).some(meals => meals.length))) {
+    return { ...book, scheduleAppliedAt: new Date().toISOString() };
+  }
+  return book;
+}
 
 function emptyNotebook(): Notebook {
   return { profile: null, foods: [], templates: [], week: {}, favorites: [], plans: [] };
@@ -52,8 +57,8 @@ async function readNotebook(userId: string): Promise<Notebook | null> {
   if (!book || !Array.isArray(book.foods) || !Array.isArray(book.plans) || !Array.isArray(book.favorites) || !book.week) {
     throw new Error('Không đọc được sổ thực đơn.');
   }
-  const { profile, foods, week, favorites, plans } = book;
-  return { profile, foods, templates: [], week: normalizeWeek(week), favorites, plans: plans.map(plan => ({ ...plan, week: normalizeWeek(plan.week) })) };
+  const { profile, foods, week, favorites, plans, scheduleAppliedAt } = book;
+  return { profile, foods, templates: [], scheduleAppliedAt, week: normalizeWeek(week), favorites, plans: plans.map(plan => ({ ...plan, week: normalizeWeek(plan.week) })) };
 }
 
 export function openNotebook(userId: string, profile: Profile | null) {
@@ -64,20 +69,30 @@ export function openNotebook(userId: string, profile: Profile | null) {
     try {
       const { data, error } = await getAuthClient().getSession();
       if (error || data.session?.user.id !== userId) throw error ?? new Error('Phiên đã thay đổi.');
-      const [stored, { foods, templates }] = await Promise.all([
-        readNotebook(userId),
+      const token = data.session.access_token;
+      const [stored, cloud, { foods, templates }] = await Promise.all([
+        readNotebook(userId).catch(() => null),
+        readCloudNotebook(userId, token, request.signal),
         loadFoodCatalog(request.signal),
       ]);
       if (request.signal.aborted) return;
-      const book = { ...reconnectSavedFoods(stored ?? emptyNotebook(), foods), templates };
+      let book = { ...reconnectSavedFoods(stored ?? emptyNotebook(), foods), templates };
       // Recover profiles stored locally before onboarding saved them to Supabase.
       const resolvedProfile = profile ?? (book.profile?.id === userId
         ? await saveInitialProfile(book.profile, data.session.access_token, request.signal)
         : null);
       if (request.signal.aborted) return;
-      if (!stored && resolvedProfile) book.week = makeWeek(book.foods, book.templates, resolvedProfile.daily_calorie_target);
-      if (foods.length && (stored || resolvedProfile)) {
-        await AsyncStorage.setItem(notebookKey(userId), JSON.stringify({ ...book, profile: resolvedProfile }));
+      if (cloud) {
+        book = { ...book, ...cloud };
+      } else if (resolvedProfile) {
+        if (!stored) book.week = makeWeek(book.foods, book.templates, resolvedProfile.daily_calorie_target);
+        book = startScheduleTracking(book);
+        const first = await createCloudNotebook(userId, token, book, request.signal);
+        book = { ...book, ...first };
+      }
+      book.profile = resolvedProfile;
+      if (resolvedProfile && !request.signal.aborted) {
+        await AsyncStorage.setItem(notebookKey(userId), JSON.stringify(book)).catch(() => {});
       }
       if (!request.signal.aborted) {
         store.dispatch(opened({
@@ -113,20 +128,33 @@ export function changeNotebook(update: (book: Notebook) => Notebook | Promise<No
   return enqueue(async () => {
     const current = store.getState().session;
     if (!userId || current.status !== 'signed_in' || current.userId !== userId) throw new Error('Vui lòng đăng nhập lại.');
-    const next = await update(current.book);
-    await AsyncStorage.setItem(notebookKey(userId), JSON.stringify(next));
-    if (store.getState().session.userId === userId) store.dispatch(saved(next));
+    const { data, error } = await getAuthClient().getSession();
+    if (error || data.session?.user.id !== userId) throw new Error('Vui lòng đăng nhập lại.');
+    const next = startScheduleTracking(await update(current.book));
+    const token = data.session.access_token;
+    const revision = current.book.revision;
+    const cloud = revision === undefined
+      ? await createCloudNotebook(userId, token, next)
+      : await updateCloudNotebook(userId, token, next, revision);
+    if (!cloud) {
+      const latest = await readCloudNotebook(userId, token);
+      if (latest && store.getState().session.userId === userId) store.dispatch(saved({ ...current.book, ...latest }));
+      throw new Error('Thực đơn đã thay đổi trên thiết bị khác. Hãy thử lại với bản vừa tải.');
+    }
+    const synced = { ...next, ...cloud };
+    await AsyncStorage.setItem(notebookKey(userId), JSON.stringify(synced)).catch(() => {});
+    if (store.getState().session.userId === userId) store.dispatch(saved(synced));
   });
 }
 
-export function completeOnboarding(profile: Profile) {
+export function completeOnboarding(profile: Profile, startOn?: Date) {
   return changeNotebook(async book => {
     if (!book.foods.length) throw new Error('Kho món đang trống. Vui lòng thử lại sau.');
     const { data, error } = await getAuthClient().getSession();
     if (error || data.session?.user.id !== profile.id) throw new Error('Vui lòng đăng nhập lại.');
     try {
       const saved = await saveInitialProfile(profile, data.session.access_token);
-      return { ...book, profile: saved, week: makeWeek(book.foods, book.templates, saved.daily_calorie_target) };
+      return { ...book, profile: saved, scheduleAppliedAt: new Date(Math.max(Date.now(), startOn?.getTime() ?? 0)).toISOString(), week: makeWeek(book.foods, book.templates, saved.daily_calorie_target) };
     } catch {
       throw new Error('Chưa lưu được hồ sơ lên Supabase. Vui lòng thử lại.');
     }
