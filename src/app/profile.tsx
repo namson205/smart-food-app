@@ -1,9 +1,8 @@
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { AuthIcon } from '../components/auth/AuthIcon';
-import { FoodPhoto } from '../components/FoodPhoto';
 import { Action, Card, Label, Page, useColors } from '../components/ui';
-import { changeNotebook, signOutAccount, useSession } from '../store/auth';
+import { signOutAccount, useSession } from '../store/auth';
 import { formatCalories } from '../utils/nutritionCalculator';
 
 export default function ProfileScreen() {
@@ -58,32 +57,6 @@ export default function ProfileScreen() {
           <Text style={[styles.itemTitle, { color: colors.ink }]}>{value}</Text>
         </View>)}
       </View>
-    </Card>
-
-    <Card>
-      <Label kind="heading">Món đã lưu ({book.favorites.length})</Label>
-      {!book.favorites.length && <>
-        <Label kind="muted">Bạn chưa lưu món nào.</Label>
-        <Action compact title="Khám phá kho món" onPress={() => router.navigate('/foods')} />
-      </>}
-      {book.favorites.map(id => {
-        const food = book.foods.find(item => item.id === id);
-        if (!food) return <View key={id} style={[styles.listRow, { borderTopColor: colors.line }]}>
-          <Label kind="muted">Món đã rời kho</Label>
-          <Action compact title="Bỏ lưu" onPress={() =>
-            changeNotebook(current => ({ ...current, favorites: current.favorites.filter(item => item !== id) }))} />
-        </View>;
-        return <Pressable key={id} accessibilityRole="button" accessibilityLabel={`Xem ${food.name}`}
-          onPress={() => router.push({ pathname: '/food/[id]', params: { id } })}
-          style={({ pressed }) => [styles.listRow, { borderTopColor: colors.line, opacity: pressed ? 0.65 : 1 }]}>
-          <FoodPhoto food={food} compact />
-          <View style={styles.content}>
-            <Text style={[styles.itemTitle, { color: colors.ink }]}>{food.name}</Text>
-            <Label kind="muted">{food.category} · {formatCalories(food.calories)}/khẩu phần</Label>
-          </View>
-          <AuthIcon name="arrow" color={colors.muted} size={17} />
-        </Pressable>;
-      })}
     </Card>
 
     <Card>
