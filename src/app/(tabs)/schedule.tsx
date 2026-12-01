@@ -80,7 +80,7 @@ function Schedule({ restore, generate, initialDay }: { restore?: string; generat
     {increase > 0 && <Label kind={overTarget > 0 ? 'error' : 'muted'}>
       Tăng {formatCalories(increase)} so với trước khi chỉnh.
     </Label>}
-    {MEAL_TIME_WINDOWS.map(({ slot, startHour, endHour }) => {
+    {MEAL_TIME_WINDOWS.map(({ slot }) => {
       const meals = week[day]?.[slot] ?? [];
       const items = meals.map(meal => ({ meal, food: book.foods.find(f => f.id === meal.food_id) }));
       const total = mealCalories(meals, book.foods);
@@ -92,7 +92,6 @@ function Schedule({ restore, generate, initialDay }: { restore?: string; generat
       return <View key={slot} style={styles.mealSection}>
         <View style={styles.mealHeader}>
           <View style={styles.mealText}>
-            <Text style={styles.mealTime}>{String(startHour).padStart(2, '0')}:00 – {endHour}:00</Text>
             <Text accessibilityRole="header" style={styles.mealTitle}>{MEAL_SLOT_LABELS[slot]}</Text>
           </View>
           {!isEditing && <Action compact title={`Chỉnh sửa ${MEAL_SLOT_LABELS[slot]}`}
@@ -165,7 +164,6 @@ function Schedule({ restore, generate, initialDay }: { restore?: string; generat
 const styles = StyleSheet.create({
   mealSection: { gap: 9, marginTop: 6 },
   mealHeader: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  mealTime: { fontSize: 12, color: colors.muted, fontWeight: '600', letterSpacing: 0.4 },
   mealTitle: { fontSize: 23, lineHeight: 29, fontWeight: '700', color: colors.ink },
   mealRow: { gap: 8 },
   divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line, paddingTop: 10 },

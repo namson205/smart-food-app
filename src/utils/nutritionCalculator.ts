@@ -153,45 +153,10 @@ export function calculateFullNutrition(userData: {
 // 4. MEAL TIME PROGRESS — Tiến độ từng buổi theo giờ thực tế
 // ============================================================
 
-/**
- * getMealSlotProgress — Tính % hoàn thành của 1 buổi dựa trên giờ hiện tại
- *
- * Logic:
- *   - Nếu giờ hiện tại < giờ bắt đầu buổi → 0% (chưa đến giờ)
- *   - Nếu giờ hiện tại trong giờ buổi → tỷ lệ theo phút đã qua
- *   - Nếu giờ hiện tại > giờ kết thúc buổi → 100% (buổi đã qua)
- *
- * @param slot - Buổi ăn cần kiểm tra
- * @param currentHour - Giờ hiện tại (0-23), lấy từ new Date().getHours()
- * @param currentMinute - Phút hiện tại (0-59), lấy từ new Date().getMinutes()
- * @returns Giá trị từ 0.0 đến 1.0 (0% đến 100%)
- */
-export function getMealSlotProgress(
-  slot: MealSlot,
-  currentHour: number,
-  currentMinute: number
-): number {
-  // Tìm cấu hình mốc giờ của buổi này
-  const window = MEAL_TIME_WINDOWS.find((w) => w.slot === slot);
-  if (!window) return 0;
-
-  const { startHour, endHour } = window;
-  const durationMinutes = (endHour - startHour) * 60; // Tổng thời gian buổi (phút)
-
-  // Chuyển giờ:phút hiện tại thành số phút kể từ 00:00
-  const currentTotalMinutes = currentHour * 60 + currentMinute;
-  const startTotalMinutes = startHour * 60;
-  const endTotalMinutes = endHour * 60;
-
-  if (currentTotalMinutes < startTotalMinutes) {
-    return 0; // Chưa đến giờ buổi này
-  } else if (currentTotalMinutes >= endTotalMinutes) {
-    return 1; // Buổi đã kết thúc hoàn toàn
-  } else {
-    // Đang trong giờ buổi này → tính tỷ lệ
-    const elapsedMinutes = currentTotalMinutes - startTotalMinutes;
-    return Math.min(elapsedMinutes / durationMinutes, 1);
-  }
+/** Count a meal once one hour has passed since its start. */
+export function getMealSlotProgress(slot: MealSlot, currentHour: number): number {
+  const window = MEAL_TIME_WINDOWS.find((entry) => entry.slot === slot);
+  return Number(window !== undefined && currentHour >= window.startHour + 1);
 }
 
 /**
@@ -208,9 +173,9 @@ export function getCompletedAndCurrentSlots(currentHour: number): {
   let currentSlot: MealSlot | null = null;
 
   for (const window of MEAL_TIME_WINDOWS) {
-    if (currentHour >= window.endHour) {
+    if (getMealSlotProgress(window.slot, currentHour) === 1) {
       completedSlots.push(window.slot); // Buổi này đã qua hoàn toàn
-    } else if (currentHour >= window.startHour && currentHour < window.endHour) {
+    } else if (currentHour >= window.startHour) {
       currentSlot = window.slot; // Đang trong buổi này
     }
   }
@@ -243,7 +208,6 @@ export function calculateDailyProgress(
   now: Date = new Date()
 ): DailyProgress {
   const currentHour = now.getHours();
-  const currentMinute = now.getMinutes();
 
   // Khởi tạo tổng các chỉ số dinh dưỡng
   let consumedCalories = 0;
@@ -260,7 +224,7 @@ export function calculateDailyProgress(
     if (!slotData) continue; // Không có món cho buổi này
 
     // Tính % tiến độ của buổi này theo giờ thực tế
-    const progress = getMealSlotProgress(slot, currentHour, currentMinute);
+    const progress = getMealSlotProgress(slot, currentHour);
 
     if (progress === 0) continue; // Chưa đến giờ ăn, không tính
 
