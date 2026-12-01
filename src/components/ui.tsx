@@ -14,13 +14,20 @@ export function Label({ children, kind = 'body' }: PropsWithChildren<{ kind?: 'b
   return <Text style={[styles[kind], { color }]} accessibilityRole={kind === 'error' ? 'alert' : kind === 'title' || kind === 'heading' ? 'header' : undefined}>{children}</Text>;
 }
 
-export function Page({ title, subtitle, back, children }: PropsWithChildren<{ title: string; subtitle?: string; back?: boolean }>) {
+export function Page({ title, subtitle, back, headerAction, children }: PropsWithChildren<{
+  title: string; subtitle?: string; back?: boolean; headerAction?: ReactElement;
+}>) {
   const colors = useColors();
   return <SafeAreaView edges={['top', 'left', 'right', 'bottom']} style={{ flex: 1, backgroundColor: colors.background }}>
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.page}>
         {back && <Action title="‹  Quay lại" compact onPress={() => router.canGoBack() ? router.back() : router.replace('/dashboard')} />}
-        <View style={styles.header}><Label kind="title">{title}</Label>{subtitle && <Label kind="muted">{subtitle}</Label>}</View>
+        <View style={styles.pageHeading}>
+          <View style={styles.pageHeadingText}>
+            <Label kind="title">{title}</Label>{subtitle && <Label kind="muted">{subtitle}</Label>}
+          </View>
+          {headerAction}
+        </View>
         {children}
       </ScrollView>
     </KeyboardAvoidingView>
@@ -89,6 +96,8 @@ export function Meter({ value }: { value: number }) {
 const styles = StyleSheet.create({
   page: { width: '100%', maxWidth: 700, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 20, paddingBottom: 32, gap: 14 },
   header: { gap: 6 },
+  pageHeading: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  pageHeadingText: { flex: 1, minWidth: 0, gap: 6 },
   card: { borderTopWidth: StyleSheet.hairlineWidth, borderRightWidth: StyleSheet.hairlineWidth,
     borderBottomWidth: StyleSheet.hairlineWidth, borderRadius: 14, padding: 16, gap: 10 },
   row: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 7 },

@@ -56,7 +56,7 @@ function Routes() {
     </Stack.Protected>
     <Stack.Protected guard={signedIn && !book.profile}><Stack.Screen name="(auth)/onboarding" /></Stack.Protected>
     <Stack.Protected guard={signedIn && !!book.profile}>
-      <Stack.Screen name="(tabs)" /><Stack.Screen name="food/[id]" /><Stack.Screen name="analytics" />
+      <Stack.Screen name="(tabs)" /><Stack.Screen name="food/[id]" /><Stack.Screen name="analytics" /><Stack.Screen name="profile" />
     </Stack.Protected>
   </Stack>;
 }
