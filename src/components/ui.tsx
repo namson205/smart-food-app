@@ -1,12 +1,23 @@
 import { View as TamaguiView } from '@tamagui/core';
-import { useRef, useState, type PropsWithChildren, type ReactElement } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, useColorScheme, View, type TextInputProps } from 'react-native';
+import { createContext, useContext, useRef, useState, type PropsWithChildren, type ReactElement } from 'react';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { AppText as Text, typography } from './AppText';
+import { AuthIcon } from './auth/AuthIcon';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 
-const light = { background: '#f6f7f1', card: '#ffffff', ink: '#20382a', muted: '#58665c', line: '#d5dfd2', accent: '#265a3b', onAccent: '#ffffff', tint: '#e2eedc', error: '#a3352b' };
-const dark = { background: '#17221b', card: '#223027', ink: '#f2f6ec', muted: '#bfccbc', line: '#445348', accent: '#acd6a4', onAccent: '#193521', tint: '#354a38', error: '#ffada5' };
-export function useColors() { return useColorScheme() === 'dark' ? dark : light; }
+export const lightColors = {
+  background: '#FFFFFF',
+  card: '#FFFFFF',
+  tint: '#EFF4FA',
+  ink: '#000000',
+  accent: '#1956A2',
+  muted: '#424242',
+  line: '#D7DEE7',
+  error: '#A3352B',
+};
+export const cardShadow = '0px 3px 12px rgba(24, 39, 58, 0.08)';
+export function useColors() { return lightColors; }
 
 export function Label({ children, kind = 'body' }: PropsWithChildren<{ kind?: 'body' | 'title' | 'heading' | 'muted' | 'error' }>) {
   const colors = useColors();
@@ -14,10 +25,13 @@ export function Label({ children, kind = 'body' }: PropsWithChildren<{ kind?: 'b
   return <Text style={[styles[kind], { color }]} accessibilityRole={kind === 'error' ? 'alert' : kind === 'title' || kind === 'heading' ? 'header' : undefined}>{children}</Text>;
 }
 
-export function Page({ title, subtitle, back, headerAction, children }: PropsWithChildren<{
-  title: string; subtitle?: string; back?: boolean; headerAction?: ReactElement;
+export const ProfileAvailableContext = createContext(false);
+
+export function Page({ title, subtitle, back, children }: PropsWithChildren<{
+  title: string; subtitle?: string; back?: boolean;
 }>) {
   const colors = useColors();
+  const profileAvailable = useContext(ProfileAvailableContext);
   return <SafeAreaView edges={['top', 'left', 'right', 'bottom']} style={{ flex: 1, backgroundColor: colors.background }}>
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.page}>
@@ -26,7 +40,9 @@ export function Page({ title, subtitle, back, headerAction, children }: PropsWit
           <View style={styles.pageHeadingText}>
             <Label kind="title">{title}</Label>{subtitle && <Label kind="muted">{subtitle}</Label>}
           </View>
-          {headerAction}
+          {profileAvailable && <Action compact title="Mở hồ sơ"
+            icon={<AuthIcon name="person" color={colors.accent} />}
+            onPress={() => router.navigate('/profile')} />}
         </View>
         {children}
       </ScrollView>
@@ -37,12 +53,12 @@ export function Page({ title, subtitle, back, headerAction, children }: PropsWit
 export function Card({ children, tinted, accent }: PropsWithChildren<{ tinted?: boolean; accent?: string }>) {
   const c = useColors();
   return <TamaguiView style={[styles.card, {
-    backgroundColor: tinted ? c.tint : c.card,
+    backgroundColor: c.card,
     borderTopColor: c.line,
     borderRightColor: c.line,
     borderBottomColor: c.line,
-    borderLeftColor: accent ?? c.line,
-    borderLeftWidth: accent ? 4 : StyleSheet.hairlineWidth,
+    borderLeftColor: accent ?? (tinted ? c.muted : c.line),
+    borderLeftWidth: accent ? 4 : tinted ? 2 : StyleSheet.hairlineWidth,
   }]}>{children}</TamaguiView>;
 }
 
@@ -66,14 +82,18 @@ export function Action({ title, onPress, primary, disabled, compact, selected, i
       setError(e instanceof Error ? e.message : 'Thao tác thất bại. Vui lòng thử lại.');
     } finally { lock.current = false; setBusy(false); }
   }
-  return <View style={compact ? { alignSelf: 'flex-start', maxWidth: '100%' } : undefined}>
+  return <View style={[styles.buttonContainer, compact && styles.compactContainer]}>
     <Pressable accessibilityRole="button" accessibilityLabel={icon ? title : undefined} accessibilityState={{ selected, disabled: disabled || busy, busy }}
-      disabled={disabled || busy} onPress={press} style={({ pressed }) => [styles.button, {
-        backgroundColor: primary || selected ? c.accent : c.card, borderColor: primary || selected ? c.accent : c.line,
-        opacity: pressed || disabled || busy ? 0.65 : 1,
-      }, icon && styles.iconButton]}>
-      {busy && <ActivityIndicator size="small" color={primary || selected ? c.onAccent : c.accent} />}
-      {icon ? (!busy && icon) : <Text style={{ color: primary || selected ? c.onAccent : c.accent, fontWeight: '600', fontSize: 15 }}>{title}</Text>}
+      disabled={disabled || busy} onPress={press} style={({ pressed }) => [
+        styles.button, primary && styles.primaryButton, compact && styles.compactButton,
+        selected && styles.selectedButton, icon && styles.iconButton,
+        pressed && styles.pressedButton, (disabled || busy) && styles.disabledButton,
+      ]}>
+      {busy && <ActivityIndicator size="small" color={c.accent} />}
+      {icon ? (!busy && icon) : <Text style={[
+        styles.buttonLabel, compact && styles.compactLabel,
+        (primary || selected) && styles.emphasizedLabel,
+      ]}>{title}</Text>}
     </Pressable>
     {!!error && <Label kind="error">{error}</Label>}
   </View>;
@@ -82,7 +102,7 @@ export function Action({ title, onPress, primary, disabled, compact, selected, i
 export function Field({ label, error, ...props }: TextInputProps & { label: string; error?: string }) {
   const c = useColors();
   return <View style={styles.header}><Label>{label}</Label><TextInput {...props} accessibilityLabel={label}
-    placeholderTextColor={c.muted} style={[styles.input, { backgroundColor: c.card, color: c.ink, borderColor: error ? c.error : c.line }]} />
+    placeholderTextColor={c.muted} style={[typography.text, styles.input, { backgroundColor: c.card, color: c.ink, borderColor: error ? c.error : c.line }]} />
     {!!error && <Label kind="error">{error}</Label>}</View>;
 }
 
@@ -99,11 +119,28 @@ const styles = StyleSheet.create({
   pageHeading: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   pageHeadingText: { flex: 1, minWidth: 0, gap: 6 },
   card: { borderTopWidth: StyleSheet.hairlineWidth, borderRightWidth: StyleSheet.hairlineWidth,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderRadius: 14, padding: 16, gap: 10 },
+    borderBottomWidth: StyleSheet.hairlineWidth, borderRadius: 14, padding: 16, gap: 10, boxShadow: cardShadow },
   row: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 7 },
   title: { fontSize: 29, fontWeight: '700' }, heading: { fontSize: 19, fontWeight: '600' },
   body: { fontSize: 16, lineHeight: 23 }, muted: { fontSize: 14, lineHeight: 21 }, error: { fontSize: 14, lineHeight: 20 },
-  button: { borderRadius: 9, borderWidth: 1, paddingVertical: 9, paddingHorizontal: 13, minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
-  iconButton: { minWidth: 44, paddingHorizontal: 8 },
+  buttonContainer: { maxWidth: '100%' },
+  compactContainer: { alignSelf: 'flex-start' },
+  button: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
+    minHeight: 48, minWidth: 44, paddingHorizontal: 18, paddingVertical: 11,
+    borderRadius: 14, borderWidth: 1, borderColor: lightColors.line, backgroundColor: lightColors.card,
+  },
+  primaryButton: {
+    borderColor: lightColors.accent,
+    boxShadow: '0px 2px 5px rgba(24, 39, 58, 0.08)',
+  },
+  compactButton: { minHeight: 44, paddingHorizontal: 13, paddingVertical: 8, borderRadius: 22 },
+  selectedButton: { borderColor: lightColors.ink, backgroundColor: lightColors.tint },
+  iconButton: { width: 44, height: 44, minHeight: 44, paddingHorizontal: 0, paddingVertical: 0, borderRadius: 22 },
+  pressedButton: { backgroundColor: lightColors.tint, transform: [{ translateY: 1 }], boxShadow: 'none' },
+  disabledButton: { opacity: 0.6, boxShadow: 'none' },
+  buttonLabel: { flexShrink: 1, textAlign: 'center', fontSize: 15, lineHeight: 21, fontWeight: '600', color: lightColors.ink },
+  compactLabel: { fontSize: 14, lineHeight: 20 },
+  emphasizedLabel: { color: lightColors.ink, fontWeight: '700' },
   input: { borderWidth: 1, borderRadius: 9, minHeight: 46, paddingHorizontal: 12, paddingVertical: 9, fontSize: 16 },
 });
