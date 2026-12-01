@@ -1,5 +1,5 @@
 import { View as TamaguiView } from '@tamagui/core';
-import { createContext, useContext, useRef, useState, type PropsWithChildren, type ReactElement } from 'react';
+import { createContext, useContext, useRef, useState, type ComponentProps, type PropsWithChildren, type ReactElement } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 import { AppText as Text, typography } from './AppText';
 import { AuthIcon } from './auth/AuthIcon';
@@ -64,6 +64,28 @@ export function Card({ children, tinted, accent }: PropsWithChildren<{ tinted?: 
 
 export function Row({ children }: PropsWithChildren) { return <View style={styles.row}>{children}</View>; }
 
+export function StatusCard({ title, detail, icon, children }: PropsWithChildren<{
+  title: string; detail?: string; icon: ComponentProps<typeof AuthIcon>['name'] | 'loading';
+}>) {
+  return <Card>
+    <View style={styles.statusBody} accessibilityLiveRegion="polite">
+      <View style={styles.statusIcon}>{icon === 'loading'
+        ? <ActivityIndicator color={lightColors.accent} />
+        : <AuthIcon name={icon} size={25} color={lightColors.accent} />}</View>
+      <Label kind="heading">{title}</Label>
+      {detail && <Label kind="muted">{detail}</Label>}
+    </View>
+    {children}
+  </Card>;
+}
+
+export function MetricGrid({ items }: { items: { label: string; value: string }[] }) {
+  return <View style={styles.metrics}>{items.map(item =>
+    <View key={item.label} style={[styles.metric, items.length === 4 && styles.pairedMetric]}>
+      <Text style={styles.metricValue}>{item.value}</Text><Label kind="muted">{item.label}</Label>
+    </View>)}</View>;
+}
+
 export function Action({ title, onPress, primary, disabled, compact, selected, icon }: {
   title: string; onPress: () => void | Promise<void>; primary?: boolean; disabled?: boolean; compact?: boolean; selected?: boolean; icon?: ReactElement;
 }) {
@@ -116,11 +138,17 @@ export function Meter({ value }: { value: number }) {
 const styles = StyleSheet.create({
   page: { width: '100%', maxWidth: 700, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 20, paddingBottom: 32, gap: 14 },
   header: { gap: 6 },
+  statusBody: { gap: 8, paddingVertical: 5 },
+  statusIcon: { width: 46, height: 46, borderRadius: 14, backgroundColor: lightColors.tint, alignItems: 'center', justifyContent: 'center', marginBottom: 3 },
   pageHeading: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   pageHeadingText: { flex: 1, minWidth: 0, gap: 6 },
   card: { borderTopWidth: StyleSheet.hairlineWidth, borderRightWidth: StyleSheet.hairlineWidth,
     borderBottomWidth: StyleSheet.hairlineWidth, borderRadius: 14, padding: 16, gap: 10, boxShadow: cardShadow },
   row: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 7 },
+  metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  metric: { flexGrow: 1, flexBasis: 68, minWidth: 0, gap: 3, padding: 10, backgroundColor: '#F5F7F9', borderRadius: 12 },
+  pairedMetric: { flexBasis: '45%' },
+  metricValue: { color: lightColors.ink, fontSize: 18, lineHeight: 24, fontWeight: '700', fontVariant: ['tabular-nums'] },
   title: { fontSize: 29, fontWeight: '700' }, heading: { fontSize: 19, fontWeight: '600' },
   body: { fontSize: 16, lineHeight: 23 }, muted: { fontSize: 14, lineHeight: 21 }, error: { fontSize: 14, lineHeight: 20 },
   buttonContainer: { maxWidth: '100%' },
