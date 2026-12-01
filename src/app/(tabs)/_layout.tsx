@@ -7,7 +7,6 @@ const tabs = [
   { name: 'schedule', label: 'Thực đơn', icon: 'calendar' },
   { name: 'foods', label: 'Kho món', icon: 'bowl' },
   { name: 'ai-chat', label: 'Trợ lý', icon: 'chat' },
-  { name: 'profile', label: 'Hồ sơ', icon: 'person' },
 ] as const;
 
 export default function TabLayout() {

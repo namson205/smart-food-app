@@ -12,13 +12,16 @@ const paths = {
   eyeOff: 'M3 3l18 18M10 5.2a12 12 0 0 1 2-.2c6.5 0 10 7 10 7a20 20 0 0 1-3.3 4.1M6.2 6.2A20 20 0 0 0 2 12s3.5 7 10 7c2 0 3.7-.6 5.2-1.5',
   arrow: 'M4 12h15m-6-6 6 6-6 6',
   leaf: 'M20 3C9 2 3 6 4 13a6 6 0 0 0 9 5c5-3 6-9 7-15ZM3 21 15 9',
+  edit: 'M13.5 6.5l4 4M5 19l4.5-1 10-10a2.8 2.8 0 0 0-4-4l-10 10L5 19Z',
+  trash: 'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7',
+  swap: 'M3 8h17m-4-4 4 4-4 4M21 16H4m4-4-4 4 4 4',
 };
 
 export function AuthIcon({ name, color, size = 20 }: {
   name: keyof typeof paths; color: string; size?: number;
 }) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" accessible={false} aria-hidden>
+    <Svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
       <Path d={paths[name]} fill="none" stroke={color} strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" />
     </Svg>
   );

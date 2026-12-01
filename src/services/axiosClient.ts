@@ -1,7 +1,6 @@
 import { create } from 'axios';
 
-const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL?.replace(/\/+$/, '');
-const publishableKey = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+import { publishableKey, supabaseConfigError, supabaseUrl } from './supabaseConfig';
 
 export const supabaseClient = create({
   baseURL: supabaseUrl ? `${supabaseUrl}/rest/v1` : undefined,
@@ -14,7 +13,7 @@ export const supabaseClient = create({
 
 supabaseClient.interceptors.request.use((config) => {
   if (!supabaseUrl || !publishableKey?.startsWith('sb_publishable_')) {
-    throw new Error('Hãy cấu hình URL và publishable key trong .env.local.');
+    throw new Error(supabaseConfigError);
   }
   return config;
 });

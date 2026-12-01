@@ -20,16 +20,23 @@ Luồng xác nhận email của mốc này dùng trang xác nhận do Supabase c
 | Hồ sơ | Hiển thị màn hình chờ onboarding hoặc lỗi có nút thử lại | Đọc `profiles` theo phiên hiện tại qua Axios. Phân biệt thiếu hồ sơ với lỗi truy cập hoặc lỗi mạng |
 | File chính | Route trong `src/app/`, UI dùng lại trong `src/components/` | Auth service, logic trạng thái và hợp đồng kiểu ngoài `src/app/` |
 
-Chốt giao diện sau trong PR backend trước khi hai bên ghép code. Đây là hợp đồng đề xuất cho mốc này. Nếu cần sửa tên hoặc cấu trúc, cập nhật bảng này trong cùng PR để frontend có thể đồng bộ.
+Dùng giao diện sau để ghép hai nhánh ở mốc Auth. Nếu cần sửa tên hoặc cấu trúc, cập nhật bảng này trong cùng PR để frontend có thể đồng bộ.
 
 | Thao tác hoặc dữ liệu | Hợp đồng |
 |---|---|
 | `signUp({ email, password })` | Thành công với kết quả `confirmation_required` hoặc `signed_in`. |
 | `signIn({ email, password })` | Thành công với kết quả `signed_in`. |
-| `signOut()` | Báo thành công sau khi phiên đã được xóa; báo lỗi nếu thao tác thất bại. |
-| Trạng thái phiên cho UI | `restoring`, `signed_out` hoặc `signed_in` có `userId`. Kèm lỗi riêng khi khôi phục thất bại để UI cho thử lại. |
-| Trạng thái hồ sơ khi có phiên | `loading`, `missing`, `ready` có `Profile`, hoặc `error` có thông tin để hiển thị và thử lại. |
-| Lỗi gửi form | Mã lỗi ổn định và thông báo tiếng Việt. Thống nhất các trường hợp thường gặp gồm thông tin đăng nhập sai, email chưa xác nhận, dữ liệu nhập không hợp lệ, giới hạn yêu cầu, lỗi mạng và lỗi bất ngờ. |
+| `signOut()` | Trả `signed_out` sau khi xóa phiên trên thiết bị hiện tại. |
+| Trạng thái phiên cho UI | `restoring`, `signed_out` hoặc `signed_in` có `userId`. Nếu khôi phục thất bại, `restoring` có thêm `error` để UI hiển thị nút thử lại. |
+| Trạng thái hồ sơ khi có phiên | `loading`, `missing`, `ready` có `profile`, hoặc `error` có thông tin để hiển thị và thử lại. Khi chưa có phiên, hồ sơ là `idle`. |
+| Lỗi gửi form | Kết quả `{ status: "error", error: { code, message } }` có mã lỗi ổn định và thông báo tiếng Việt. Thống nhất các trường hợp thường gặp gồm thông tin đăng nhập sai, email chưa xác nhận, dữ liệu nhập không hợp lệ, giới hạn yêu cầu, lỗi mạng và lỗi bất ngờ. |
+
+### Nối backend Auth vào layout
+
+- Dùng `store` từ `src/store/index.ts` cho React Redux `Provider`. Gọi `useEffect(startAuth, [])` ở root layout với `startAuth` từ `src/store/authSession.ts`.
+- Đọc `state.auth.session` và `state.auth.profile` để điều hướng. Khi có lỗi, nút thử lại gọi `retryAuthRestore()` hoặc `retryProfile()` tùy trạng thái. Sau đăng nhập, chờ trạng thái hồ sơ để chọn route.
+- Form gọi trực tiếp `signUp`, `signIn` hoặc `signOut` từ `src/services/authService.ts`. Giữ mật khẩu và trạng thái đang gửi ở form; vô hiệu hóa nút trong lúc chờ kết quả. Redux nhận trạng thái từ Supabase và giữ ID người dùng cùng hồ sơ.
+- Luồng xác nhận email quay lại form đăng nhập sau khi người dùng xác nhận trong trình duyệt. Hai bên kiểm tra trên cùng project Supabase, với địa chỉ nhận thư xác nhận mà nhóm có quyền truy cập.
 
 Frontend có thể dùng dữ liệu giả theo hợp đồng trong lúc backend triển khai. Khi tích hợp, thay nguồn giả bằng service thật và kiểm tra cả trạng thái tải lẫn lỗi. Tên branch nào sở hữu file dùng chung như layout hoặc kiểu dữ liệu nên được thống nhất trước khi sửa.
 
