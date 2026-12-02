@@ -55,6 +55,7 @@
 | HTTP client | Axios 1.x |
 | Backend | Supabase Auth, PostgreSQL, REST API, Edge Functions |
 | AI | Google Gemini 3.5 Flash-Lite |
+| Build Android | Expo EAS Build, Internal Distribution |
 
 ---
 
@@ -104,29 +105,97 @@ Kho món dùng chung. Chính sách Row Level Security giới hạn quyền đọ
 
 ---
 
-## 📂 Cấu trúc thư mục
+## 📂 Cấu trúc dự án
 
 ```text
-smartfood-app/
+smart-food-app/
+├── assets/
+│   ├── android-icon-background.png            # Ảnh nền biểu tượng Android có sẵn trong repo.
+│   ├── android-icon-foreground.png            # Lớp hình chính của biểu tượng Android.
+│   ├── android-icon-monochrome.png            # Lớp đơn sắc cho biểu tượng Android theo hệ thống.
+│   ├── bun-thit-nuong.jpg                     # Ảnh minh họa trong phần tổng quan thực đơn.
+│   ├── favicon.png                            # Biểu tượng tab trình duyệt.
+│   ├── foodemon-logo.png                      # Logo thương hiệu trong giao diện.
+│   ├── icon.png                               # Biểu tượng chính cấu hình cho ứng dụng Expo.
+│   └── splash-icon.png                        # Ảnh splash có sẵn trong bộ tài nguyên.
 ├── src/
 │   ├── app/
-│   │   ├── (auth)/                # Đăng nhập, đăng ký, nhập hồ sơ và mục tiêu
-│   │   ├── (tabs)/                # Hôm nay, Thực đơn, Kho món, Trợ lý
-│   │   ├── food/[id].tsx          # Chi tiết món
-│   │   ├── profile.tsx            # Hồ sơ và bản sao thực đơn
-│   │   └── analytics.tsx          # Thống kê Ngày và Tuần
-│   ├── components/                # Giao diện dùng chung, bộ chọn và trình chỉnh bữa
-│   ├── services/                  # Auth, Axios, hồ sơ, kho món, đồng bộ và chat
-│   │   ├── notebookService.ts     # Đọc và ghi dữ liệu thực đơn cá nhân
-│   │   └── nutritionChatService.ts # Gọi Edge Function từ app
-│   ├── store/                     # Redux Toolkit và dữ liệu phiên
-│   ├── types/                     # Kiểu dữ liệu TypeScript
-│   └── utils/                     # Ghép bữa, tính dinh dưỡng và tiến độ
-├── supabase/functions/
-│   └── nutrition-chat/index.ts    # Tra cứu kho món và gọi Gemini
-├── assets/                        # Ảnh và tài nguyên giao diện
-├── .env.example                   # Mẫu cấu hình Supabase cho app
-└── PROJECT_PLAN.md                # Kế hoạch và phân công
+│   │   ├── (auth)/
+│   │   │   ├── login.tsx                      # Form đăng nhập bằng email và mật khẩu.
+│   │   │   ├── onboarding.tsx                 # Nhập hồ sơ, mục tiêu và ngày bắt đầu.
+│   │   │   └── register.tsx                   # Form tạo tài khoản.
+│   │   ├── (tabs)/
+│   │   │   ├── _layout.tsx                    # Điều hướng và giao diện thanh tab.
+│   │   │   ├── ai-chat.tsx                    # Cửa sổ chat, ô nhập và thẻ gợi ý món.
+│   │   │   ├── dashboard.tsx                  # Bữa hôm nay, tổng kcal và ba vòng tiến độ.
+│   │   │   ├── foods.tsx                      # Kho món, tìm kiếm, bộ lọc và món đã lưu.
+│   │   │   └── schedule.tsx                   # Chọn tuần, ngày và chỉnh thực đơn.
+│   │   ├── food/
+│   │   │   └── [id].tsx                       # Chi tiết món, công thức và thao tác chọn bữa.
+│   │   ├── _layout.tsx                        # Layout gốc, theme, font và khởi tạo phiên.
+│   │   ├── analytics.tsx                      # Biểu đồ kcal và dinh dưỡng theo ngày, tuần.
+│   │   ├── index.tsx                          # Điều hướng từ trang vào theo phiên và hồ sơ.
+│   │   └── profile.tsx                        # Hồ sơ, mục tiêu và thực đơn đã lưu.
+│   ├── components/
+│   │   ├── auth/
+│   │   │   ├── AuthField.tsx                  # Ô nhập dùng chung trong form xác thực.
+│   │   │   ├── AuthHeader.tsx                 # Logo và tiêu đề màn hình xác thực.
+│   │   │   ├── AuthIcon.tsx                   # Biểu tượng SVG cho form xác thực.
+│   │   │   └── AuthScreen.tsx                 # Bố cục dùng chung cho các màn xác thực.
+│   │   ├── AppText.tsx                        # Component chữ dùng font của ứng dụng.
+│   │   ├── FoodPhoto.tsx                      # Hiển thị ảnh món và hình thay thế khi cần.
+│   │   ├── MealEditor.tsx                     # Thêm, đổi, bỏ món và chỉnh khẩu phần.
+│   │   ├── PressFeedback.tsx                  # Hiệu ứng phản hồi khi nhấn.
+│   │   ├── ProgressRing.tsx                   # Vẽ vòng tiến độ theo tỷ lệ mốc đã qua.
+│   │   ├── ScheduleOverview.tsx               # Thẻ tổng quan thực đơn.
+│   │   ├── StartDatePicker.tsx                # Bộ chọn ngày bắt đầu.
+│   │   ├── WebStackTransition.tsx             # Hiệu ứng chuyển màn hình trên Web.
+│   │   ├── WeekComboBox.tsx                   # Danh sách thả xuống để chọn tuần.
+│   │   └── ui.tsx                             # Thành phần giao diện và bảng màu dùng chung.
+│   ├── services/
+│   │   ├── authService.ts                     # Tạo Supabase Auth client và xử lý đăng nhập, đăng ký, đăng xuất.
+│   │   ├── axiosClient.ts                     # Cấu hình Axios cho các yêu cầu HTTP.
+│   │   ├── catalogAssistant.ts                # Tìm và gợi ý món từ kho khi Gemini gặp lỗi.
+│   │   ├── foodService.ts                     # Tải món, buổi phù hợp và quy tắc ghép bữa.
+│   │   ├── geminiService.ts                   # Các hàm gọi Gemini cho gợi ý, hội thoại và sinh lịch.
+│   │   ├── notebookService.ts                 # Đọc và ghi thực đơn cá nhân theo phiên bản bản ghi.
+│   │   ├── nutritionChatService.ts            # Gửi câu hỏi và ngữ cảnh thực đơn tới Edge Function.
+│   │   ├── profileService.ts                  # Đọc và lưu hồ sơ người dùng trên Supabase.
+│   │   └── supabaseConfig.ts                  # Đọc URL và publishable key từ biến môi trường.
+│   ├── store/
+│   │   ├── auth.ts                            # Quản lý kho món và thực đơn theo tài khoản, đồng bộ cache.
+│   │   ├── authSession.ts                     # Khôi phục và theo dõi phiên Supabase cùng hồ sơ.
+│   │   ├── authSlice.ts                       # Redux slice lưu trạng thái phiên và hồ sơ.
+│   │   └── index.ts                           # Cấu hình Redux store dành cho xác thực.
+│   ├── types/
+│   │   ├── auth.ts                            # Kiểu dữ liệu phiên, hồ sơ và lỗi xác thực.
+│   │   └── models.ts                          # Kiểu dữ liệu món, bữa, thực đơn và hồ sơ.
+│   └── utils/
+│       ├── catalogMigration.ts                # Ghép lại món đã lưu với danh mục hiện tại.
+│       ├── goalProgress.ts                    # Tính mốc đã qua và tiến độ theo kế hoạch.
+│       ├── mealPlan.ts                        # Sinh và chuẩn hóa thực đơn, ghép món và tính kcal.
+│       └── nutritionCalculator.ts             # Tính BMR, TDEE và mục tiêu kcal.
+├── supabase/
+│   └── functions/
+│       └── nutrition-chat/
+│           └── index.ts                       # Xác thực yêu cầu, đọc kho món và gọi Gemini từ server.
+├── .env.example                               # Mẫu biến môi trường Supabase cho ứng dụng.
+├── .gitignore                                 # Khai báo các file Git bỏ qua.
+├── .npmrc                                     # Cấu hình npm khi cài dependencies.
+├── AGENTS.md                                  # Quy ước phát triển dành cho agent.
+├── App.tsx                                    # Component gốc của entry Expo dự phòng.
+├── CONTRIBUTING.md                            # Quy trình cộng tác, commit, push và review.
+├── LICENSE                                    # Giấy phép của dự án.
+├── PROJECT_PLAN.md                            # Kế hoạch tính năng và phân công.
+├── README.md                                  # Tổng quan, hướng dẫn chạy và build.
+├── app.json                                   # Cấu hình Expo, biểu tượng, package Android và liên kết EAS.
+├── eas.json                                   # Profile preview để tạo APK và phân phối nội bộ.
+├── eslint.config.js                           # Quy tắc lint cho mã nguồn.
+├── index.ts                                   # Đăng ký App.tsx cho entry dự phòng.
+├── package-lock.json                          # Khóa phiên bản dependency dùng bởi npm ci.
+├── package.json                               # Khai báo dependencies, scripts và entry Expo Router.
+├── supabase_setup.sql                         # SQL khởi tạo Supabase và dữ liệu ban đầu.
+└── tsconfig.json                              # Cấu hình trình biên dịch TypeScript.
 ```
 
 ---
@@ -174,23 +243,29 @@ npx expo start --tunnel ngrok
 
 Giữ terminal mở trong lúc demo. Nếu Metro vẫn dùng cache cũ sau khi đổi cấu hình hoặc route, có thể thêm `--clear` vào lệnh khởi động. Sau khi đổi `.env.local`, tải lại app để nhận giá trị mới.
 
-**Chạy thử trên lớp**
+---
 
-1. Đăng ký hoặc đăng nhập. Lần đầu, nhập hồ sơ, chọn mục tiêu và ngày bắt đầu, rồi bấm **Hoàn tất và tạo thực đơn**.
-2. Mở **Thực đơn**, chọn tuần và ngày, rồi thử đổi món hoặc chỉnh khẩu phần. Ngày ngoài kế hoạch được làm mờ. Tuần đầu và tuần cuối chỉ hiện các bữa thuộc kế hoạch.
-3. Vào **Hôm nay → Xem thống kê** để xem kcal theo lịch và tỷ lệ dinh dưỡng. Mở **Kho món → Đã lưu** để xem món đã lưu, hoặc **Hồ sơ** để mở bản sao thực đơn.
-4. Vào **Trợ lý**, hỏi “Trong kho có món nào khoảng 400 kcal mỗi khẩu phần?” và bấm thử thẻ món được gợi ý.
+## 📦 Build và phân phối APK Android
 
-Khi đăng nhập trên thiết bị khác, app tải lịch đang áp dụng, ngày bắt đầu và các mục đã lưu từ Supabase. Redux Toolkit giữ dữ liệu trong phiên, còn AsyncStorage giữ bản sao theo tài khoản.
+**Cài bản demo.** Mở link trên thiết bị Android, tải file APK rồi mở file để cài. Nếu trình duyệt trong ứng dụng nhắn tin báo lỗi, dán link vào Chrome hoặc chuyển trực tiếp file APK đã tải. [Tải APK Foodemon](https://expo.dev/artifacts/eas/lKG5_g9joJSyznfI3wS0Ta4ea-RD-8SS1feMwSy9KtE.apk) · [Xem bản build trên Expo](https://expo.dev/accounts/namson205/projects/foodemon/builds/840921a1-266b-4ef5-ae1e-29ea4b1d14ad)
 
-### 4. Kiểm tra trước khi demo
+**Tạo bản build mới**
 
-```bash
-npm run lint
-npx tsc --noEmit
-```
+1. Trong Expo Dashboard, mở dự án `@namson205/foodemon` → **Environment variables**. Kiểm tra môi trường `preview` có `EXPO_PUBLIC_SUPABASE_URL` và `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Gemini dùng secret của Edge Function trên Supabase.
+2. Từ thư mục gốc, đăng nhập bằng tài khoản Expo có quyền build rồi chạy:
 
-Các route nằm ở `src/app/`. App cho phép xoay dọc/ngang. Khi thêm màn hình Tamagui, kiểm tra layout trên Web, điện thoại xoay ngang và tablet. Với API riêng của thiết bị, dùng phương án tương thích Web. Cài thư viện bằng `npx expo install <tên-gói>` và kiểm tra gói native có trong Expo Go của SDK 58. Nếu gói cần native module ngoài Expo Go, dùng development build.
+   ```bash
+   npx eas-cli@latest login
+   npx eas-cli@latest build --platform android --profile preview
+   ```
+
+3. Khi terminal báo **Build finished**, mở trang build để tải APK hoặc lấy URL tại dòng **Application Archive URL**:
+
+   ```bash
+   npx eas-cli@latest build:view <build-id>
+   ```
+
+Profile `preview` trong [eas.json](eas.json) dùng **Internal Distribution** và xuất APK. Bản APK cài trực tiếp trên Android và dùng Supabase qua Internet. [Hướng dẫn Internal Distribution của Expo](https://docs.expo.dev/build/internal-distribution/)
 
 ---
 
