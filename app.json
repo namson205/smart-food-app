@@ -2,6 +2,7 @@
   "expo": {
     "name": "foodemon",
     "slug": "foodemon",
+    "owner": "namson205",
     "scheme": "foodemon",
     "version": "1.0.0",
     "orientation": "default",
@@ -11,6 +12,7 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "com.namson205.foodemon",
       "adaptiveIcon": {
         "backgroundColor": "#FFFFFF",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -25,6 +27,11 @@
       "expo-router",
       "expo-status-bar",
       "expo-font"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "d732e182-35b9-44c1-b87f-e6d001e82f70"
+      }
+    }
   }
 }
