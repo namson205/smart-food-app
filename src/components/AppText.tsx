@@ -1,11 +1,8 @@
-import { Platform, StyleSheet, Text, type TextProps } from 'react-native';
+import { StyleSheet, Text, type TextProps } from 'react-native';
 
 export const typography = StyleSheet.create({
   text: {
-    fontFamily: Platform.select({
-      web: 'Tahoma, Verdana, sans-serif',
-      default: 'Tahoma',
-    }),
+    fontFamily: 'Plus Jakarta Sans',
   },
 });
 

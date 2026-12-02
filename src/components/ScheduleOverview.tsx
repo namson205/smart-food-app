@@ -1,9 +1,10 @@
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
+import { PressFeedback } from './PressFeedback';
 import { DAY_OF_WEEK_LABELS } from '../types/models';
 import { days } from '../utils/mealPlan';
 import { formatCalories, getDayOfWeekFromDate } from '../utils/nutritionCalculator';
 import { AppText as Text } from './AppText';
-import { cardShadow, lightColors as colors } from './ui';
+import { cardShadow, lightColors as colors, sage } from './ui';
 
 function dateInWeek(now: Date, day: number) {
   const date = new Date(now);
@@ -18,14 +19,14 @@ export function WeekPicker({ day, onDayChange, now = new Date() }: {
     {days.map(value => {
       const date = dateInWeek(now, value);
       const selected = value === day;
-      return <Pressable key={value} accessibilityRole="button" accessibilityState={{ selected }}
+      return <PressFeedback key={value} containerStyle={styles.dayFrame} accessibilityRole="button" accessibilityState={{ selected }}
         accessibilityLabel={DAY_OF_WEEK_LABELS[value] + ', ' + date.toLocaleDateString('vi-VN')}
         onPress={() => onDayChange(value)} style={({ pressed }) => [
           styles.day, selected && styles.selectedDay, pressed && styles.pressed,
         ]}>
-        <Text style={styles.weekday}>{value === 8 ? 'CN' : 'T' + value}</Text>
-        <Text style={styles.date}>{date.getDate()}</Text>
-      </Pressable>;
+        <Text style={[styles.weekday, selected && styles.selectedText]}>{value === 8 ? 'CN' : 'T' + value}</Text>
+        <Text style={[styles.date, selected && styles.selectedText]}>{date.getDate()}</Text>
+      </PressFeedback>;
     })}
   </View>;
 }
@@ -41,14 +42,14 @@ export function ScheduleOverview({ dates, enabledDates, selectedDate, onDateChan
         const weekday = getDayOfWeekFromDate(date);
         const disabled = !enabledDates.includes(date);
         const selected = !disabled && date.getTime() === selectedDate.getTime();
-        return <Pressable key={date.getTime()} disabled={disabled} accessibilityRole="button" accessibilityState={{ selected, disabled }}
+        return <PressFeedback key={date.getTime()} containerStyle={styles.dayFrame} disabled={disabled} accessibilityRole="button" accessibilityState={{ selected, disabled }}
           accessibilityLabel={date.toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'numeric' })}
           onPress={() => onDateChange(date)} style={({ pressed }) => [
             styles.day, selected && styles.selectedDay, disabled && styles.unavailable, pressed && styles.pressed,
           ]}>
-          <Text style={styles.weekday}>{weekday === 8 ? 'CN' : 'T' + weekday}</Text>
-          <Text style={styles.date}>{date.getDate()}</Text>
-        </Pressable>;
+          <Text style={[styles.weekday, selected && styles.selectedText]}>{weekday === 8 ? 'CN' : 'T' + weekday}</Text>
+          <Text style={[styles.date, selected && styles.selectedText]}>{date.getDate()}</Text>
+        </PressFeedback>;
       })}
     </View>
     <View style={styles.summary}>
@@ -70,9 +71,11 @@ export function ScheduleOverview({ dates, enabledDates, selectedDate, onDateChan
 }
 
 const styles = StyleSheet.create({
-  week: { flexDirection: 'row', backgroundColor: colors.tint, padding: 4, borderRadius: 18 },
-  day: { flex: 1, minWidth: 0, minHeight: 56, borderRadius: 14, paddingVertical: 6, alignItems: 'center', justifyContent: 'center', gap: 3 },
-  selectedDay: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.ink },
+  week: { flexDirection: 'row', backgroundColor: colors.card, padding: 4, borderRadius: 18 },
+  dayFrame: { flex: 1, minWidth: 0 },
+  day: { flex: 1, minHeight: 56, borderRadius: 14, paddingVertical: 6, alignItems: 'center', justifyContent: 'center', gap: 3 },
+  selectedDay: { backgroundColor: sage.ink },
+  selectedText: { color: colors.card },
   unavailable: { opacity: 0.4 },
   pressed: { opacity: 0.78 },
   weekday: { fontSize: 11, fontWeight: '600', color: colors.muted },

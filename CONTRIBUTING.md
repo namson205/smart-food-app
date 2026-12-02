@@ -1,4 +1,4 @@
-# Đóng góp cho Foodemon
+# Đóng góp cho foodemon
 
 Đọc [AGENTS.md](AGENTS.md) để biết quy tắc kỹ thuật và [PROJECT_PLAN.md](PROJECT_PLAN.md) để biết thứ tự triển khai. File này hướng dẫn hai thành viên phối hợp trên cùng repo và Supabase. Mốc hiện tại là **đăng ký và đăng nhập bằng email**.
 
@@ -73,7 +73,7 @@ Người làm backend dùng `feature/auth-api` ở lệnh cuối. Các mốc sau
 ### Frontend
 
 ```text
-Đọc AGENTS.md, PROJECT_PLAN.md và CONTRIBUTING.md trước khi sửa. Tôi phụ trách frontend đăng ký và đăng nhập của Foodemon trên nhánh feature/auth-ui.
+Đọc AGENTS.md, PROJECT_PLAN.md và CONTRIBUTING.md trước khi sửa. Tôi phụ trách frontend đăng ký và đăng nhập của foodemon trên nhánh feature/auth-ui.
 
 Kiểm tra trạng thái Git trước khi tạo hoặc dùng lại nhánh. Mở Đăng nhập nếu chưa có phiên và chặn điều hướng trực tiếp vào các tab khi chưa xác thực. Làm form đăng ký, đăng nhập, trạng thái xác nhận email, trạng thái chờ/lỗi, đăng xuất và điều hướng theo trạng thái phiên/hồ sơ. Đặt route trong src/app/. Có phiên nhưng thiếu hồ sơ thì mở Onboarding. Có hồ sơ thì mở Dashboard. Dùng màn hình tạm cho hai route này nếu chưa triển khai nội dung. Nếu backend chưa có, dùng dữ liệu giả theo hợp đồng đã chốt và ghi rõ điểm sẽ nối service thật.
 
@@ -83,7 +83,7 @@ Tra tài liệu theo AGENTS.md trước khi dùng API Expo hoặc React Native. 
 ### Backend
 
 ```text
-Đọc AGENTS.md, PROJECT_PLAN.md và CONTRIBUTING.md trước khi sửa. Tôi phụ trách backend đăng ký và đăng nhập của Foodemon trên nhánh feature/auth-api.
+Đọc AGENTS.md, PROJECT_PLAN.md và CONTRIBUTING.md trước khi sửa. Tôi phụ trách backend đăng ký và đăng nhập của foodemon trên nhánh feature/auth-api.
 
 Kiểm tra trạng thái Git trước khi tạo hoặc dùng lại nhánh. Đối chiếu hợp đồng Auth trong CONTRIBUTING.md với frontend. Tích hợp Supabase Auth cho đăng ký, đăng nhập, xác nhận email, khôi phục/làm mới phiên và đăng xuất. Giữ Axios cho Data API. Đọc profiles bằng phiên người dùng và trả trạng thái thiếu hồ sơ riêng với trạng thái lỗi. Bàn giao kiểu dữ liệu, cách gọi, mã lỗi và ví dụ kết quả để frontend có thể tích hợp. Phần tạo hồ sơ sẽ làm ở mốc onboarding, lấy email từ Auth và số điện thoại liên hệ từ form.
 

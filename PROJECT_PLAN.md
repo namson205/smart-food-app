@@ -1,6 +1,6 @@
-# SmartFood — Luồng ứng dụng và phân công
+# foodemon — Luồng ứng dụng và phân công
 
-SmartFood giúp người dùng chọn món Việt, lập thực đơn tuần theo mục tiêu calo và xem lượng dinh dưỡng ước tính. Repo hiện có bộ tính dinh dưỡng, dữ liệu mẫu, màn hình đọc kho món và prototype Gemini. Auth, onboarding, lịch, bookmark và analytics là các mốc triển khai tiếp theo.
+foodemon giúp người dùng chọn món Việt, lập thực đơn tuần theo mục tiêu calo và xem lượng dinh dưỡng ước tính. Repo hiện có bộ tính dinh dưỡng, dữ liệu mẫu, màn hình đọc kho món và prototype Gemini. Auth, onboarding, lịch, bookmark và analytics là các mốc triển khai tiếp theo.
 
 ## Dữ liệu và trách nhiệm
 
@@ -36,7 +36,7 @@ SmartFood giúp người dùng chọn món Việt, lập thực đơn tuần the
 
 Yêu cầu đồ án gồm React Native + Expo Router (TypeScript), Tamagui hỗ trợ sáng/tối, xoay ngang và tablet, animation cơ bản, Redux Toolkit, Axios cho REST, Gemini Flash qua Axios phía server, khoảng 10–15 màn hình và bản build phân phối qua internet để thử trên thiết bị thật. Nộp link GitHub và chuẩn bị giải thích code khi bảo vệ.
 
-Hai người chốt hợp đồng dữ liệu và PR theo từng mốc trước khi ghép UI. Schema sau lần khởi tạo được cập nhật bằng migration có thứ tự, do một người áp dụng cho DB chung. Dùng hai tài khoản SmartFood riêng để kiểm tra phân quyền.
+Hai người chốt hợp đồng dữ liệu và PR theo từng mốc trước khi ghép UI. Schema sau lần khởi tạo được cập nhật bằng migration có thứ tự, do một người áp dụng cho DB chung. Dùng hai tài khoản foodemon riêng để kiểm tra phân quyền.
 
 ## Các quyết định cần chốt trước khi mở rộng
 

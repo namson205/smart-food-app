@@ -2,7 +2,7 @@ import { useRef, useState, type ComponentRef } from 'react';
 import { Modal, Pressable, StyleSheet, useWindowDimensions, View, VirtualizedList } from 'react-native';
 import { addCalendarDays } from '../utils/goalProgress';
 import { AppText as Text } from './AppText';
-import { cardShadow, useColors } from './ui';
+import { cardShadow, sage, useColors } from './ui';
 
 const rowHeight = 48;
 const maxMenuHeight = 240;
@@ -36,7 +36,7 @@ export function WeekComboBox({ activeWeek, totalWeeks, firstMonday, onChange }: 
     <View ref={trigger} collapsable={false}>
       <Pressable accessibilityRole="combobox" accessibilityLabel={`Chọn tuần, ${weekLabel(firstMonday, activeWeek)}`}
         accessibilityState={{ expanded: !!menu }} onPress={open}
-        style={[styles.trigger, { borderColor: colors.line, backgroundColor: colors.card }]}>
+        style={({ pressed }) => [styles.trigger, { borderColor: sage.muted, backgroundColor: pressed ? sage.background : colors.card }]}>
         <Text style={{ color: colors.ink, fontWeight: '700' }}>{weekLabel(firstMonday, activeWeek)}</Text>
         <Text aria-hidden style={{ color: colors.muted }}>⌄</Text>
       </Pressable>
@@ -56,8 +56,8 @@ export function WeekComboBox({ activeWeek, totalWeeks, firstMonday, onChange }: 
               const selected = week === activeWeek;
               return <Pressable accessibilityRole="button" accessibilityState={{ selected }}
                 onPress={() => { setMenu(undefined); onChange(week); }}
-                style={({ pressed }) => [styles.option, (selected || pressed) && { backgroundColor: colors.tint }]}>
-                <Text style={{ color: colors.ink }}>
+                style={({ pressed }) => [styles.option, { backgroundColor: selected ? sage.ink : pressed ? sage.background : colors.card }]}>
+                <Text style={{ color: selected ? colors.card : sage.ink }}>
                   {weekLabel(firstMonday, week)}{selected ? ' ✓' : ''}
                 </Text>
               </Pressable>;

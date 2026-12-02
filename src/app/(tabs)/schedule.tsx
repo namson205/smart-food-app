@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { AppText as Text } from '../../components/AppText';
 import { AuthIcon } from '../../components/auth/AuthIcon';
 import { FoodPhoto } from '../../components/FoodPhoto';
-import { Action, Card, Field, Label, Page, Row, lightColors as colors } from '../../components/ui';
+import { Action, Card, Field, Label, Page, Row, lightColors as colors, sage } from '../../components/ui';
 import { MealEditor } from '../../components/MealEditor';
 import { WeekComboBox } from '../../components/WeekComboBox';
 import { ScheduleOverview } from '../../components/ScheduleOverview';
@@ -143,7 +143,7 @@ function Schedule({ restore, generate, initialDay }: { restore?: string; generat
             <Text accessibilityRole="header" style={styles.mealTitle}>{MEAL_SLOT_LABELS[slot]}</Text>
           </View>
           {!isEditing && <Action compact title={`Chỉnh sửa ${MEAL_SLOT_LABELS[slot]}`}
-            icon={<AuthIcon name="edit" color={colors.accent} />}
+            icon={<AuthIcon name="edit" color={sage.leaf} />}
             onPress={() => { setEditing({ slot }); setNotice(''); }} />}
         </View>
         <Card>
@@ -163,13 +163,13 @@ function Schedule({ restore, generate, initialDay }: { restore?: string; generat
             {isEditing && <View style={styles.mealActions}>
               {food && <>
                 <Action compact title={`Sửa khẩu phần ${food.name}`}
-                  icon={<AuthIcon name="edit" color={colors.accent} />}
+                  icon={<AuthIcon name="edit" color={sage.leaf} />}
                   onPress={() => setEditing({ slot, editor: { meal } })} />
                 <Action compact title={`Đổi món ${food.name}`}
-                  icon={<AuthIcon name="swap" color={colors.accent} />}
+                  icon={<AuthIcon name="swap" color={sage.leaf} />}
                   onPress={() => setEditing({ slot, editor: { meal, replace: true } })} />
                 <Action compact title={`Xem chi tiết ${food.name}`}
-                  icon={<AuthIcon name="eye" color={colors.accent} />}
+                  icon={<AuthIcon name="eye" color={sage.leaf} />}
                   onPress={() => router.push({ pathname: '/food/[id]', params: { id: food.id } })} />
               </>}
               <Action compact title={`Bỏ ${food?.name ?? 'món đã rời kho'}`}
@@ -192,7 +192,7 @@ function Schedule({ restore, generate, initialDay }: { restore?: string; generat
                   replaceMeal(current, d, period, replacement.food_id, meal, book.foods, book.templates))
               : edit} />}
           {isEditing && <View style={styles.footer}>
-            {!editor && <Action compact title="Thêm món" onPress={() => setEditing({ slot, editor: {} })} />}
+            {!editor && <Action primary compact title="Thêm món" onPress={() => setEditing({ slot, editor: {} })} />}
             <View style={styles.cancel}><Action compact title="Hủy" onPress={() => setEditing(null)} /></View>
           </View>}
         </Card>
@@ -200,7 +200,7 @@ function Schedule({ restore, generate, initialDay }: { restore?: string; generat
     })}
     {!!notice && <Label kind="muted">{notice}</Label>}
     {!draft && <Card><Label kind="heading">Thực đơn cả tuần</Label>
-      <Action title="Tạo lịch mới để xem trước" disabled={!book.foods.length} onPress={() => {
+      <Action primary={!saving} title="Tạo lịch mới để xem trước" disabled={!book.foods.length} onPress={() => {
         setDraft(makeWeek(book.foods, book.templates, book.profile!.daily_calorie_target, Math.floor(Math.random() * 1000))); setEditing(null); setInitialCalories({}); setWeekNumber(undefined); setSelection(undefined); setSaving(false); setNotice('');
       }} />
       {saving ? <><Field label="Tên thực đơn" value={name} onChangeText={setName} placeholder="Ví dụ: Tuần đi học" />
