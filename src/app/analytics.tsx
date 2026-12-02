@@ -5,7 +5,7 @@ import { AppText as Text } from '../components/AppText';
 import { Action, Card, Label, Page, Row, useColors } from '../components/ui';
 import { useSession } from '../store/auth';
 import { DAY_OF_WEEK_LABELS, MEAL_SLOT_LABELS, MEAL_TIME_WINDOWS } from '../types/models';
-import { dayMeals, days, mealCalories, nutritionForDay } from '../utils/mealPlan';
+import { dayMeals, days, mealCalories, nutritionForDay, weekForDate } from '../utils/mealPlan';
 import { formatCalories, getDayOfWeekFromDate } from '../utils/nutritionCalculator';
 
 const periods = ['Ngày', 'Tuần'] as const;
@@ -21,7 +21,9 @@ function describeDifference(calories: number, target: number) {
 export default function Analytics() {
   const { book } = useSession();
   const colors = useColors();
-  const today = getDayOfWeekFromDate(new Date());
+  const now = new Date();
+  const today = getDayOfWeekFromDate(now);
+  const week = weekForDate(book.week, today, now);
   const [period, setPeriod] = useState<typeof periods[number]>('Tuần');
   const [selectedDay, setSelectedDay] = useState(today);
   const weekly = period === 'Tuần';
@@ -29,8 +31,8 @@ export default function Analytics() {
   const target = profile?.daily_calorie_target ?? 0;
   const daily = days.map(day => ({
     day,
-    ...nutritionForDay(book.week, day, book.foods),
-    hasMeals: Object.keys(dayMeals(book.week, day, book.foods)).length > 0,
+    ...nutritionForDay(week, day, book.foods),
+    hasMeals: Object.keys(dayMeals(week, day, book.foods)).length > 0,
   }));
   const planned = daily.filter(item => item.hasMeals && (weekly || item.day === today));
   const totals = planned.reduce((sum, item) => ({
@@ -39,7 +41,7 @@ export default function Analytics() {
     carbs: sum.carbs + item.carbs,
     fat: sum.fat + item.fat,
   }), { calories: 0, protein: 0, carbs: 0, fat: 0 });
-  const todayMeals = dayMeals(book.week, today, book.foods);
+  const todayMeals = dayMeals(week, today, book.foods);
   const selected = daily.find(item => item.day === selectedDay);
   const chartFloor = Math.floor(Math.min(target / 2, ...daily.filter(item => item.hasMeals).map(item => item.calories / 2)) / 100) * 100;
   const chartCeiling = Math.max(1, target, ...daily.map(item => item.calories)) * 1.05;
@@ -119,7 +121,7 @@ export default function Analytics() {
       {MEAL_TIME_WINDOWS.map(({ slot }) => <View key={slot} style={styles.dataRow}>
         <Label>{MEAL_SLOT_LABELS[slot]}</Label>
         <Label kind="muted">{todayMeals[slot]?.length
-          ? formatCalories(mealCalories(book.week[today]?.[slot] ?? [], book.foods))
+          ? formatCalories(mealCalories(week[today]?.[slot] ?? [], book.foods))
           : 'Chưa có món'}</Label>
       </View>)}
     </Card>}

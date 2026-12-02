@@ -8,7 +8,7 @@ import { FoodLink } from '../../components/FoodPhoto';
 import { useSession } from '../../store/auth';
 import { MEAL_SLOT_LABELS, MEAL_TIME_WINDOWS } from '../../types/models';
 import { getGoalProgress, getTrackedMeals } from '../../utils/goalProgress';
-import { dayMeals } from '../../utils/mealPlan';
+import { dayMeals, weekForDate } from '../../utils/mealPlan';
 import { calculateDailyProgress, formatCalories, getDayOfWeekFromDate } from '../../utils/nutritionCalculator';
 
 export default function Dashboard() {
@@ -27,7 +27,7 @@ export default function Dashboard() {
   const profile = book.profile;
   if (!profile) return null;
   const day = getDayOfWeekFromDate(now);
-  const meals = dayMeals(book.week, day, book.foods);
+  const meals = dayMeals(weekForDate(book.week, day, now), day, book.foods);
   const trackedMeals = getTrackedMeals(meals, now, book.scheduleAppliedAt, profile.target_weeks);
   const progress = calculateDailyProgress(trackedMeals, profile.daily_calorie_target, profile.tdee, 1, now);
   const milestones = getGoalProgress(now, book.scheduleAppliedAt, profile.target_weeks);

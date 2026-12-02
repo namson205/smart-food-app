@@ -27,13 +27,13 @@ export function Label({ children, kind = 'body' }: PropsWithChildren<{ kind?: 'b
 
 export const ProfileAvailableContext = createContext(false);
 
-export function Page({ title, subtitle, back, children }: PropsWithChildren<{
-  title: string; subtitle?: string; back?: boolean;
+export function Page({ title, subtitle, back, footer, children }: PropsWithChildren<{
+  title: string; subtitle?: string; back?: boolean; footer?: ReactElement;
 }>) {
   const colors = useColors();
   const profileAvailable = useContext(ProfileAvailableContext);
   return <SafeAreaView edges={['top', 'left', 'right', 'bottom']} style={{ flex: 1, backgroundColor: colors.background }}>
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : Platform.OS === 'android' && footer ? 'height' : undefined}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.page}>
         {back && <Action title="‹  Quay lại" compact onPress={() => router.canGoBack() ? router.back() : router.replace('/dashboard')} />}
         <View style={styles.pageHeading}>
@@ -46,6 +46,7 @@ export function Page({ title, subtitle, back, children }: PropsWithChildren<{
         </View>
         {children}
       </ScrollView>
+      {footer && <View style={styles.pageFooter}>{footer}</View>}
     </KeyboardAvoidingView>
   </SafeAreaView>;
 }
@@ -121,10 +122,10 @@ export function Action({ title, onPress, primary, disabled, compact, selected, i
   </View>;
 }
 
-export function Field({ label, error, ...props }: TextInputProps & { label: string; error?: string }) {
+export function Field({ label, error, style, ...props }: TextInputProps & { label: string; error?: string }) {
   const c = useColors();
   return <View style={styles.header}><Label>{label}</Label><TextInput {...props} accessibilityLabel={label}
-    placeholderTextColor={c.muted} style={[typography.text, styles.input, { backgroundColor: c.card, color: c.ink, borderColor: error ? c.error : c.line }]} />
+    placeholderTextColor={c.muted} style={[typography.text, styles.input, { backgroundColor: c.card, color: c.ink, borderColor: error ? c.error : c.line }, style]} />
     {!!error && <Label kind="error">{error}</Label>}</View>;
 }
 
@@ -137,6 +138,7 @@ export function Meter({ value }: { value: number }) {
 
 const styles = StyleSheet.create({
   page: { width: '100%', maxWidth: 700, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 20, paddingBottom: 32, gap: 14 },
+  pageFooter: { width: '100%', maxWidth: 700, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 6, paddingBottom: 8 },
   header: { gap: 6 },
   statusBody: { gap: 8, paddingVertical: 5 },
   statusIcon: { width: 46, height: 46, borderRadius: 14, backgroundColor: lightColors.tint, alignItems: 'center', justifyContent: 'center', marginBottom: 3 },

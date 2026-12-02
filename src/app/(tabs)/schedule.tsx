@@ -11,7 +11,7 @@ import { ScheduleOverview } from '../../components/ScheduleOverview';
 import { changeNotebook, useSession } from '../../store/auth';
 import { DAY_OF_WEEK_LABELS, MEAL_SLOT_LABELS, MEAL_TIME_WINDOWS, type MealSlot, type SavedScheduleSnapshot } from '../../types/models';
 import { addCalendarDays, getEligibleMealSlots, getScheduleRange } from '../../utils/goalProgress';
-import { changeMeal, days, makeWeek, mealCalorieTarget, mealCalories, replaceMeal, type Meal } from '../../utils/mealPlan';
+import { changeMeal, days, makeWeek, mealCalorieTarget, mealCalories, replaceMeal, scheduleDateKey, weekForDate, type Meal } from '../../utils/mealPlan';
 import { formatCalories, getDayOfWeekFromDate } from '../../utils/nutritionCalculator';
 
 export default function ScheduleRoute() {
@@ -54,7 +54,8 @@ function Schedule({ restore, generate, initialDay }: { restore?: string; generat
   const [name, setName] = useState('');
   const [notice, setNotice] = useState('');
   const [initialCalories, setInitialCalories] = useState<Partial<Record<number, number>>>({});
-  const week = draft ?? book.week;
+  const dateKey = scheduleDateKey(selectedDate);
+  const week = draft ?? weekForDate(book.week, day, selectedDate);
   const missing = days.filter(d => Object.values(week[d] ?? {}).flat().some(meal => !book.foods.some(f => f.id === meal.food_id)));
   const hasMeals = Object.values(week).some(meals => Object.keys(meals).length > 0);
 
@@ -70,7 +71,12 @@ function Schedule({ restore, generate, initialDay }: { restore?: string; generat
   async function updateWeek(d: number, slot: MealSlot, update: (value: SavedScheduleSnapshot) => SavedScheduleSnapshot) {
     const before = caloriesFor(d);
     if (draft) setDraft(update(draft));
-    else await changeNotebook(b => ({ ...b, week: update(b.week) }));
+    else await changeNotebook(b => {
+      const overrides = b.week[dateKey];
+      if (d !== day || !overrides?.[slot]) return { ...b, week: update(b.week) };
+      const updated = update(weekForDate(b.week, day, selectedDate));
+      return { ...b, week: { ...b.week, [dateKey]: { ...overrides, [slot]: updated[d]?.[slot] ?? [] } } };
+    });
     setInitialCalories(current => current[d] === undefined ? { ...current, [d]: before } : current);
     setEditing(current => current?.slot === slot ? { slot } : current);
     setNotice(draft ? 'Đã sửa bản xem trước.' : 'Đã cập nhật bữa ăn.');
@@ -98,7 +104,7 @@ function Schedule({ restore, generate, initialDay }: { restore?: string; generat
   }
   async function bookmark() {
     if (!name.trim()) throw new Error('Nhập tên cho bản lưu.');
-    await changeNotebook(b => ({ ...b, plans: [...b.plans, { id: String(Date.now()), title: name.trim(), week: b.week }] }));
+    await changeNotebook(b => ({ ...b, plans: [...b.plans, { id: String(Date.now()), title: name.trim(), week: Object.fromEntries(days.flatMap(d => b.week[d] ? [[d, b.week[d]]] : [])) }] }));
     setSaving(false); setName(''); setNotice('Đã lưu thực đơn vào Hồ sơ.');
   }
   return <Page title={draft ? 'Xem trước thực đơn' : 'Thực đơn tuần'}
@@ -141,6 +147,7 @@ function Schedule({ restore, generate, initialDay }: { restore?: string; generat
             onPress={() => { setEditing({ slot }); setNotice(''); }} />}
         </View>
         <Card>
+          {!draft && book.week[dateKey]?.[slot] && <Label kind="muted">Điều chỉnh riêng cho ngày này</Label>}
           {!items.length && <Label kind="muted">{draft && !saved ? 'Khung trống. Thêm món phù hợp với mục tiêu kcal của bữa.' : 'Chưa chọn món'}</Label>}
           {items.map(({ meal, food }, index) => <View style={[styles.mealRow, index > 0 && styles.divider]} key={meal.food_id}>
             <View style={styles.dish}>
