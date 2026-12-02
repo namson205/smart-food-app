@@ -1,13 +1,16 @@
 import { View as TamaguiView } from '@tamagui/core';
 import { createContext, useContext, useRef, useState, type ComponentProps, type PropsWithChildren, type ReactElement } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 import { AppText as Text, typography } from './AppText';
+import { PressFeedback } from './PressFeedback';
 import { AuthIcon } from './auth/AuthIcon';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 
+export const sage = { background: '#E4EFE7', ink: '#172D23', muted: '#455F50', leaf: '#246043', lime: '#D3EAB9' };
+
 export const lightColors = {
-  background: '#FFFFFF',
+  background: sage.background,
   card: '#FFFFFF',
   tint: '#EFF4FA',
   ink: '#000000',
@@ -27,22 +30,24 @@ export function Label({ children, kind = 'body' }: PropsWithChildren<{ kind?: 'b
 
 export const ProfileAvailableContext = createContext(false);
 
-export function Page({ title, subtitle, back, footer, children }: PropsWithChildren<{
-  title: string; subtitle?: string; back?: boolean; footer?: ReactElement;
+export function Page({ title, subtitle, back, footer, children, mint }: PropsWithChildren<{
+  title: string; subtitle?: string; back?: boolean; footer?: ReactElement; mint?: boolean;
 }>) {
   const colors = useColors();
   const profileAvailable = useContext(ProfileAvailableContext);
+  const goBack = () => router.canGoBack() ? router.back() : router.replace('/dashboard');
   return <SafeAreaView edges={['top', 'left', 'right', 'bottom']} style={{ flex: 1, backgroundColor: colors.background }}>
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : Platform.OS === 'android' && footer ? 'height' : undefined}>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.page}>
-        {back && <Action title="‹  Quay lại" compact onPress={() => router.canGoBack() ? router.back() : router.replace('/dashboard')} />}
+        {back && !mint && <Action title="‹  Quay lại" compact onPress={goBack} />}
         <View style={styles.pageHeading}>
-          <View style={styles.pageHeadingText}>
+          <View style={[styles.pageHeadingText, (profileAvailable || (mint && back)) && styles.headingWithProfile]}>
             <Label kind="title">{title}</Label>{subtitle && <Label kind="muted">{subtitle}</Label>}
           </View>
-          {profileAvailable && <Action compact title="Mở hồ sơ"
-            icon={<AuthIcon name="person" color={colors.accent} />}
-            onPress={() => router.navigate('/profile')} />}
+          {mint && back && <View style={styles.backAction}><Action compact title="Quay lại" icon={<AuthIcon name="back" color={sage.ink} />} onPress={goBack} /></View>}
+          {profileAvailable && <View style={styles.profileAction}><Action compact title="Mở hồ sơ"
+            icon={<AuthIcon name="person" color={sage.ink} />}
+            onPress={() => router.navigate('/profile')} /></View>}
         </View>
         {children}
       </ScrollView>
@@ -90,8 +95,8 @@ export function MetricGrid({ items }: { items: { label: string; value: string }[
 export function Action({ title, onPress, primary, disabled, compact, selected, icon }: {
   title: string; onPress: () => void | Promise<void>; primary?: boolean; disabled?: boolean; compact?: boolean; selected?: boolean; icon?: ReactElement;
 }) {
-  const c = useColors();
   const lock = useRef(false);
+  const filled = primary || selected;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   async function press() {
@@ -106,18 +111,18 @@ export function Action({ title, onPress, primary, disabled, compact, selected, i
     } finally { lock.current = false; setBusy(false); }
   }
   return <View style={[styles.buttonContainer, compact && styles.compactContainer]}>
-    <Pressable accessibilityRole="button" accessibilityLabel={icon ? title : undefined} accessibilityState={{ selected, disabled: disabled || busy, busy }}
+    <PressFeedback accessibilityRole="button" accessibilityLabel={icon ? title : undefined} accessibilityState={{ selected, disabled: disabled || busy, busy }}
       disabled={disabled || busy} onPress={press} style={({ pressed }) => [
-        styles.button, primary && styles.primaryButton, compact && styles.compactButton,
-        selected && styles.selectedButton, icon && styles.iconButton,
-        pressed && styles.pressedButton, (disabled || busy) && styles.disabledButton,
+        styles.button, compact && styles.compactButton, icon && styles.iconButton, filled && styles.filledButton,
+        pressed && (filled ? styles.filledPressed : styles.pressedButton),
+        (disabled || busy) && styles.disabledButton,
       ]}>
-      {busy && <ActivityIndicator size="small" color={c.accent} />}
+      {busy && <ActivityIndicator size="small" color={filled ? '#FFFFFF' : sage.leaf} />}
       {icon ? (!busy && icon) : <Text style={[
         styles.buttonLabel, compact && styles.compactLabel,
-        (primary || selected) && styles.emphasizedLabel,
+        filled && styles.filledLabel,
       ]}>{title}</Text>}
-    </Pressable>
+    </PressFeedback>
     {!!error && <Label kind="error">{error}</Label>}
   </View>;
 }
@@ -142,8 +147,11 @@ const styles = StyleSheet.create({
   header: { gap: 6 },
   statusBody: { gap: 8, paddingVertical: 5 },
   statusIcon: { width: 46, height: 46, borderRadius: 14, backgroundColor: lightColors.tint, alignItems: 'center', justifyContent: 'center', marginBottom: 3 },
-  pageHeading: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
-  pageHeadingText: { flex: 1, minWidth: 0, gap: 6 },
+  pageHeading: { justifyContent: 'center' },
+  pageHeadingText: { alignItems: 'center', gap: 6 },
+  headingWithProfile: { minHeight: 44, paddingHorizontal: 52, justifyContent: 'center' },
+  profileAction: { position: 'absolute', right: 0, top: 0 },
+  backAction: { position: 'absolute', left: 0, top: 0 },
   card: { borderTopWidth: StyleSheet.hairlineWidth, borderRightWidth: StyleSheet.hairlineWidth,
     borderBottomWidth: StyleSheet.hairlineWidth, borderRadius: 14, padding: 16, gap: 10, boxShadow: cardShadow },
   row: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 7 },
@@ -151,26 +159,23 @@ const styles = StyleSheet.create({
   metric: { flexGrow: 1, flexBasis: 68, minWidth: 0, gap: 3, padding: 10, backgroundColor: '#F5F7F9', borderRadius: 12 },
   pairedMetric: { flexBasis: '45%' },
   metricValue: { color: lightColors.ink, fontSize: 18, lineHeight: 24, fontWeight: '700', fontVariant: ['tabular-nums'] },
-  title: { fontSize: 29, fontWeight: '700' }, heading: { fontSize: 19, fontWeight: '600' },
+  title: { fontSize: 29, fontWeight: '700', textAlign: 'center' }, heading: { fontSize: 19, fontWeight: '600' },
   body: { fontSize: 16, lineHeight: 23 }, muted: { fontSize: 14, lineHeight: 21 }, error: { fontSize: 14, lineHeight: 20 },
   buttonContainer: { maxWidth: '100%' },
   compactContainer: { alignSelf: 'flex-start' },
   button: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
     minHeight: 48, minWidth: 44, paddingHorizontal: 18, paddingVertical: 11,
-    borderRadius: 14, borderWidth: 1, borderColor: lightColors.line, backgroundColor: lightColors.card,
-  },
-  primaryButton: {
-    borderColor: lightColors.accent,
-    boxShadow: '0px 2px 5px rgba(24, 39, 58, 0.08)',
+    borderRadius: 14, borderWidth: 1, borderColor: '#A9BFB0', backgroundColor: lightColors.card,
   },
   compactButton: { minHeight: 44, paddingHorizontal: 13, paddingVertical: 8, borderRadius: 22 },
-  selectedButton: { borderColor: lightColors.ink, backgroundColor: lightColors.tint },
+  filledButton: { backgroundColor: sage.ink, borderColor: sage.ink },
+  filledLabel: { color: '#FFFFFF', fontWeight: '700' },
   iconButton: { width: 44, height: 44, minHeight: 44, paddingHorizontal: 0, paddingVertical: 0, borderRadius: 22 },
-  pressedButton: { backgroundColor: lightColors.tint, transform: [{ translateY: 1 }], boxShadow: 'none' },
+  pressedButton: { backgroundColor: sage.background, borderColor: sage.leaf },
+  filledPressed: { backgroundColor: sage.leaf, borderColor: sage.leaf },
   disabledButton: { opacity: 0.6, boxShadow: 'none' },
-  buttonLabel: { flexShrink: 1, textAlign: 'center', fontSize: 15, lineHeight: 21, fontWeight: '600', color: lightColors.ink },
+  buttonLabel: { flexShrink: 1, textAlign: 'center', fontSize: 15, lineHeight: 21, fontWeight: '600', color: sage.ink },
   compactLabel: { fontSize: 14, lineHeight: 20 },
-  emphasizedLabel: { color: lightColors.ink, fontWeight: '700' },
   input: { borderWidth: 1, borderRadius: 9, minHeight: 46, paddingHorizontal: 12, paddingVertical: 9, fontSize: 16 },
 });

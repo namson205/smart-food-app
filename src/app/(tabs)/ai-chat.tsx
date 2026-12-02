@@ -10,7 +10,7 @@ import { addCalendarDays, getTrackedMeals } from '../../utils/goalProgress';
 import { dayMeals, scheduleDateKey, weekForDate } from '../../utils/mealPlan';
 import { calculateDailyProgress, getDayOfWeekFromDate } from '../../utils/nutritionCalculator';
 
-type Message = { from: 'Bạn' | 'Foodemon AI' | 'Kho món Việt'; text: string };
+type Message = { from: 'Bạn' | 'foodemon AI' | 'Kho món Việt'; text: string };
 export default function Assistant() {
   const { book } = useSession();
   const [question, setQuestion] = useState('');
@@ -57,7 +57,7 @@ export default function Assistant() {
         const answer = await askNutritionChat(text, messages.map(message => ({
           role: message.from === 'Bạn' ? 'user' : 'model', text: message.text,
         })), scheduleSummary);
-        setMessages(previous => [...previous, { from: 'Foodemon AI', text: answer.text }]);
+        setMessages(previous => [...previous, { from: 'foodemon AI', text: answer.text }]);
       } catch {
         const answer = await suggestFromCatalog(text, book.foods, remaining);
         setMessages(previous => [...previous, {

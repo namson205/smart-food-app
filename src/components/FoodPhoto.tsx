@@ -3,7 +3,7 @@ import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import type { Food } from '../types/models';
 import { AuthIcon } from './auth/AuthIcon';
-import { Label, lightColors as colors } from './ui';
+import { Label, lightColors as colors, sage } from './ui';
 import { AppText } from './AppText';
 
 export function FoodPhoto({ food, large, tile }: { food?: Food; large?: boolean; tile?: boolean }) {
@@ -12,7 +12,7 @@ export function FoodPhoto({ food, large, tile }: { food?: Food; large?: boolean;
   const url = food?.image_url;
   return url && failed !== url ?
     <Image accessibilityLabel={food.name} source={{ uri: url }} resizeMode="cover" style={size} onError={() => setFailed(url)} /> :
-    <View style={[size, styles.placeholder]}><AuthIcon name="bowl" color={colors.accent} size={32} /></View>;
+    <View style={[size, styles.placeholder]}><AuthIcon name="bowl" color={sage.leaf} size={large ? 60 : 32} /></View>;
 }
 
 export function FoodLink({ food, detail }: { food: Food; detail: string }) {
@@ -26,10 +26,10 @@ export function FoodLink({ food, detail }: { food: Food; detail: string }) {
 }
 
 const styles = StyleSheet.create({
-  cover: { width: '100%', aspectRatio: 1.9, borderRadius: 18 },
-  tile: { width: '100%', aspectRatio: 1.4, borderRadius: 12 },
+  cover: { width: '100%', height: '100%', borderRadius: 200 },
+  tile: { width: '100%', flex: 1 },
   thumb: { width: 65, height: 65, borderRadius: 10 },
-  placeholder: { backgroundColor: colors.tint, justifyContent: 'center', alignItems: 'center' },
+  placeholder: { backgroundColor: '#DCE9D7', justifyContent: 'center', alignItems: 'center' },
   link: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 5 },
   copy: { flex: 1, gap: 3, minWidth: 0 },
   name: { fontSize: 16, lineHeight: 22, color: colors.ink, fontWeight: '700' },

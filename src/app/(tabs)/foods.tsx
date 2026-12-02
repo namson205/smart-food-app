@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { AppText, typography } from '../../components/AppText';
 import { AuthIcon } from '../../components/auth/AuthIcon';
 import { FoodPhoto } from '../../components/FoodPhoto';
-import { Action, Card, Field, Label, Page, Row, StatusCard, cardShadow, lightColors as colors } from '../../components/ui';
+import { Action, Card, Field, Label, Page, Row, StatusCard, sage } from '../../components/ui';
 import { changeNotebook, useSession } from '../../store/auth';
 import { MEAL_SLOT_LABELS, MEAL_TIME_WINDOWS, type MealSlot } from '../../types/models';
 import { numberInput, searchText } from '../../utils/mealPlan';
@@ -34,14 +34,14 @@ export default function Foods() {
     }
     setFilters({ ...draft, min: draft.min.trim(), max: draft.max.trim() }); setShowFilters(false); setError('');
   }
-  return <Page title="Kho món Việt">
+  return <Page mint title="Kho món Việt">
     <View style={styles.searchRow}>
-      <View style={styles.search}><AuthIcon name="search" color={colors.muted} size={19} />
+      <View style={styles.search}><AuthIcon name="search" color={sage.muted} size={19} />
         <TextInput accessibilityLabel="Tìm món" placeholder="Tìm món, ví dụ phở bò" value={query} onChangeText={setQuery}
-          returnKeyType="search" placeholderTextColor={colors.muted} style={[typography.text, styles.input]} />
+          returnKeyType="search" placeholderTextColor={sage.muted} style={[typography.text, styles.input]} />
       </View>
       <Action compact title={showFilters ? 'Đóng bộ lọc' : 'Bộ lọc'} selected={showFilters}
-        icon={<AuthIcon name="filter" color={colors.ink} />}
+        icon={<AuthIcon name="filter" color={showFilters ? '#FFFFFF' : sage.ink} />}
         onPress={() => { setDraft(filters); setShowFilters(!showFilters); setError(''); }} />
     </View>
     <Row>
@@ -62,16 +62,18 @@ export default function Foods() {
       {!!error && <Label kind="error">{error}</Label>}<Row><Action primary title="Áp dụng" onPress={apply} /><Action title="Xóa bộ lọc" onPress={() => { setDraft(clearFilters); setFilters(clearFilters); setShowFilters(false); }} /></Row>
     </Card>}
     <Label kind="muted">{matching.length} món{filters.category ? ' · ' + filters.category : ''}{filters.slot ? ' · ' + MEAL_SLOT_LABELS[filters.slot] : ''}</Label>
-    {!!matching.length && <View style={styles.grid}>{matching.map(food => <Pressable key={food.id} accessibilityRole="button"
+    {!!matching.length && <View style={styles.list}>{matching.map((food, index) => <Pressable key={food.id} accessibilityRole="button"
       accessibilityLabel={`Xem ${food.name}, ${food.calories} kcal mỗi khẩu phần`}
-      style={({ pressed }) => [styles.tile, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.tile, index === 0 && styles.firstTile, pressed && styles.pressed]}
       onPress={() => router.push({ pathname: '/food/[id]', params: { id: food.id } })}>
-      <FoodPhoto food={food} tile />
       <View style={styles.foodInfo}>
-        <AppText style={styles.category}>{food.category}</AppText>
+        <AppText style={styles.category}>{food.category}{favoriteIds.has(food.id) ? ' · Đã lưu' : ''}</AppText>
         <AppText style={styles.foodName}>{food.name}</AppText>
         <AppText style={styles.portion}>{food.calories} kcal / khẩu phần</AppText>
+        <View style={styles.recipeLink}><AppText style={styles.linkText}>Xem món</AppText>
+          <AuthIcon name="arrow" size={14} color="#FFFFFF" /></View>
       </View>
+      <View style={styles.photo}><FoodPhoto food={food} tile /></View>
     </Pressable>)}</View>}
     {missingFavorites.map(id => <Card key={id}>
       <Label kind="muted">Món này hiện không có trong kho.</Label>
@@ -90,13 +92,17 @@ export default function Foods() {
 
 const styles = StyleSheet.create({
   searchRow: { flexDirection: 'row', alignItems: 'center', gap: 9 },
-  search: { flex: 1, minWidth: 0, minHeight: 46, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, backgroundColor: '#F5F7F9', borderRadius: 14 },
-  input: { flex: 1, minWidth: 0, minHeight: 46, fontSize: 15, color: colors.ink },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12 },
-  tile: { width: '48.5%', padding: 6, backgroundColor: colors.card, borderRadius: 17, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line, boxShadow: cardShadow },
+  search: { flex: 1, minWidth: 0, minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, backgroundColor: '#F2F7F1', borderColor: '#FFFFFF', borderWidth: 1, borderRadius: 26 },
+  input: { flex: 1, minWidth: 0, minHeight: 46, fontSize: 15, color: sage.ink },
+  list: { gap: 12 },
+  tile: { flexDirection: 'row', alignItems: 'stretch', minHeight: 138, gap: 10, padding: 8, paddingLeft: 16, borderRadius: 23, backgroundColor: '#FFFFFF' },
+  firstTile: { backgroundColor: sage.lime },
   pressed: { opacity: 0.75 },
-  foodInfo: { flex: 1, gap: 4, padding: 6 },
-  category: { color: colors.muted, fontSize: 12, lineHeight: 17 },
-  foodName: { color: colors.ink, fontWeight: '700', fontSize: 17, lineHeight: 22 },
-  portion: { color: colors.muted, fontSize: 13, lineHeight: 18, marginTop: 'auto', paddingTop: 4 },
+  foodInfo: { flex: 1, minWidth: 0, gap: 4, justifyContent: 'center', paddingVertical: 7 },
+  category: { color: sage.muted, fontSize: 12, fontWeight: '600' },
+  foodName: { color: sage.ink, fontWeight: '700', fontSize: 19, lineHeight: 25 },
+  portion: { color: sage.muted, fontSize: 13 },
+  recipeLink: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 11, paddingVertical: 6, marginTop: 5, backgroundColor: sage.ink, borderRadius: 16 },
+  linkText: { fontSize: 12, fontWeight: '600', color: '#FFFFFF' },
+  photo: { width: '37%', maxWidth: 200, overflow: 'hidden', borderRadius: 17 },
 });

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText as Text } from './AppText';
-import { Action, Card, Label, Row, useColors } from './ui';
+import { Action, Card, Label, Row, sage, useColors } from './ui';
 
 const weekdays = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 
@@ -44,8 +44,8 @@ export function StartDatePicker({ value, onChange, error }: {
           return <Pressable key={index} disabled={disabled} accessibilityRole="button"
             accessibilityLabel={date.toLocaleDateString('vi-VN')} accessibilityState={{ disabled, selected }}
             onPress={() => { onChange(date); setOpen(false); }}
-            style={[styles.cell, selected && { backgroundColor: colors.tint, borderColor: colors.accent, borderWidth: 1 }, disabled && styles.disabled]}>
-            <Text style={{ color: colors.ink }}>{index + 1}</Text>
+            style={({ pressed }) => [styles.cell, { backgroundColor: selected ? sage.ink : pressed ? sage.background : colors.card }, disabled && styles.disabled]}>
+            <Text style={{ color: selected ? colors.card : sage.ink }}>{index + 1}</Text>
           </Pressable>;
         })}
       </View>

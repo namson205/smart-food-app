@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Action, Card, Field, Label, Row, lightColors as colors } from './ui';
+import { Action, Card, Field, Label, Row, lightColors as colors, sage } from './ui';
 import { AppText } from './AppText';
 import { WeekPicker } from './ScheduleOverview';
 import { DAY_OF_WEEK_LABELS, MEAL_SLOT_LABELS, MEAL_TIME_WINDOWS, type Food, type MealSlot, type MealTemplate, type SavedScheduleSnapshot } from '../types/models';
@@ -65,10 +65,10 @@ export function MealEditor({ foods, templates, week, initialDay, initialSlot, da
 
 const styles = StyleSheet.create({
   option: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.line, backgroundColor: colors.card },
-  activeOption: { backgroundColor: colors.tint, borderColor: colors.ink },
+  activeOption: { backgroundColor: sage.background, borderColor: sage.leaf },
   optionText: { flex: 1, minWidth: 0, gap: 2 },
   foodName: { fontSize: 15, fontWeight: '600', color: colors.ink },
   radio: { width: 18, height: 18, borderRadius: 9, borderWidth: 1, borderColor: colors.muted, alignItems: 'center', justifyContent: 'center' },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.ink },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: sage.leaf },
   preview: { gap: 6, padding: 14, borderRadius: 12, backgroundColor: colors.tint },
 });

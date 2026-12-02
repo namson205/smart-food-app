@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🥗 SmartFood
+# 🥗 foodemon
 
 **Ứng dụng Tư vấn Dinh dưỡng, Lập Lịch Trình Ăn Uống & Theo Dõi Calo Khoa Học**
 
@@ -11,7 +11,7 @@
 [![Supabase](https://img.shields.io/badge/Supabase-REST%20API-3ECF8E?logo=supabase&logoColor=white)](https://supabase.com)
 [![Redux](https://img.shields.io/badge/Redux%20Toolkit-2.x-764ABC?logo=redux&logoColor=white)](https://redux-toolkit.js.org)
 
-<img src="assets/icon.png" alt="SmartFood Logo" width="120" height="120" style="border-radius: 24px;" />
+<img src="assets/icon.png" alt="foodemon Logo" width="120" height="120" style="border-radius: 24px;" />
 
 > *"Ăn đúng cách — Sống khỏe mỗi ngày"*
 
@@ -21,7 +21,7 @@
 
 ## 📖 Giới thiệu
 
-**SmartFood (Foodemon)** giúp người dùng đặt mục tiêu cân nặng, lập thực đơn từ kho món Việt và theo dõi tiến độ của kế hoạch. Ứng dụng chạy trên Android và Web, đồng bộ thực đơn giữa các thiết bị và dùng Gemini để trả lời câu hỏi dựa trên kho món và lịch hôm nay.
+**foodemon** giúp người dùng đặt mục tiêu cân nặng, lập thực đơn từ kho món Việt và theo dõi tiến độ của kế hoạch. Ứng dụng chạy trên Android và Web, đồng bộ thực đơn giữa các thiết bị và dùng Gemini để trả lời câu hỏi dựa trên kho món và lịch hôm nay.
 
 ---
 
@@ -250,5 +250,5 @@ MIT License — Dự án học thuật, môn **Lập trình Di động**.
 ---
 
 <div align="center">
-  Made with ❤️ by SmartFood Team · 2026
+  Made with ❤️ by foodemon Team · 2026
 </div>

@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { AppText as Text } from './AppText';
 import Svg, { Circle } from 'react-native-svg';
 import { useColors } from './ui';
 
@@ -7,8 +8,9 @@ const center = size / 2;
 const radius = 32;
 const circumference = 2 * Math.PI * radius;
 
-export function ProgressRing({ label, progress }: {
+export function ProgressRing({ label, progress, color }: {
   label: string;
+  color?: string;
   progress: { completed: number; total: number } | null;
 }) {
   const colors = useColors();
@@ -23,8 +25,8 @@ export function ProgressRing({ label, progress }: {
         <Svg width={size} height={size} aria-hidden>
           <Circle cx={center} cy={center} r={radius} fill="none" stroke={colors.line} strokeWidth={6} />
           {fraction > 0 && (
-            <Circle cx={center} cy={center} r={radius} fill="none" stroke={colors.accent} strokeWidth={6}
-              strokeLinecap="round" rotation={-90} originX={center} originY={center}
+            <Circle cx={center} cy={center} r={radius} fill="none" stroke={color ?? colors.accent} strokeWidth={6}
+              strokeLinecap="round" transform={`rotate(-90 ${center} ${center})`}
               strokeDasharray={fraction < 1 ? [circumference, circumference] : undefined}
               strokeDashoffset={circumference * (1 - fraction)} />
           )}
