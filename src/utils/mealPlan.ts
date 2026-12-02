@@ -82,6 +82,15 @@ function chooseMeal(foods: Food[], templates: MealTemplate[], slot: MealSlot, ca
   return near[Math.abs(rotation) % near.length].meal;
 }
 
+export function scheduleDateKey(date: Date) {
+  return [date.getFullYear(), date.getMonth() + 1, date.getDate()].map(value => String(value).padStart(2, '0')).join('-');
+}
+
+export function weekForDate(week: SavedScheduleSnapshot, day: number, date: Date): SavedScheduleSnapshot {
+  const overrides = week[scheduleDateKey(date)];
+  return overrides ? { ...week, [day]: { ...week[day], ...overrides } } : week;
+}
+
 export function makeWeek(foods: Food[], templates: MealTemplate[], target: number, start = 0): SavedScheduleSnapshot {
   const week: SavedScheduleSnapshot = {};
   for (const day of days) {
