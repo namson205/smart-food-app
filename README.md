@@ -108,94 +108,63 @@ Kho món dùng chung. Chính sách Row Level Security giới hạn quyền đọ
 ## 📂 Cấu trúc dự án
 
 ```text
-smart-food-app/
-├── assets/
-│   ├── android-icon-background.png            # Ảnh nền biểu tượng Android có sẵn trong repo.
-│   ├── android-icon-foreground.png            # Lớp hình chính của biểu tượng Android.
-│   ├── android-icon-monochrome.png            # Lớp đơn sắc cho biểu tượng Android theo hệ thống.
-│   ├── bun-thit-nuong.jpg                     # Ảnh minh họa trong phần tổng quan thực đơn.
-│   ├── favicon.png                            # Biểu tượng tab trình duyệt.
-│   ├── foodemon-logo.png                      # Logo thương hiệu trong giao diện.
-│   ├── icon.png                               # Biểu tượng chính cấu hình cho ứng dụng Expo.
-│   └── splash-icon.png                        # Ảnh splash có sẵn trong bộ tài nguyên.
-├── src/
-│   ├── app/
-│   │   ├── (auth)/
-│   │   │   ├── login.tsx                      # Form đăng nhập bằng email và mật khẩu.
-│   │   │   ├── onboarding.tsx                 # Nhập hồ sơ, mục tiêu và ngày bắt đầu.
-│   │   │   └── register.tsx                   # Form tạo tài khoản.
-│   │   ├── (tabs)/
-│   │   │   ├── _layout.tsx                    # Điều hướng và giao diện thanh tab.
-│   │   │   ├── ai-chat.tsx                    # Cửa sổ chat, ô nhập và thẻ gợi ý món.
-│   │   │   ├── dashboard.tsx                  # Bữa hôm nay, tổng kcal và ba vòng tiến độ.
-│   │   │   ├── foods.tsx                      # Kho món, tìm kiếm, bộ lọc và món đã lưu.
-│   │   │   └── schedule.tsx                   # Chọn tuần, ngày và chỉnh thực đơn.
-│   │   ├── food/
-│   │   │   └── [id].tsx                       # Chi tiết món, công thức và thao tác chọn bữa.
-│   │   ├── _layout.tsx                        # Layout gốc, theme, font và khởi tạo phiên.
-│   │   ├── analytics.tsx                      # Biểu đồ kcal và dinh dưỡng theo ngày, tuần.
-│   │   ├── index.tsx                          # Điều hướng từ trang vào theo phiên và hồ sơ.
-│   │   └── profile.tsx                        # Hồ sơ, mục tiêu và thực đơn đã lưu.
-│   ├── components/
-│   │   ├── auth/
-│   │   │   ├── AuthField.tsx                  # Ô nhập dùng chung trong form xác thực.
-│   │   │   ├── AuthHeader.tsx                 # Logo và tiêu đề màn hình xác thực.
-│   │   │   ├── AuthIcon.tsx                   # Biểu tượng SVG cho form xác thực.
-│   │   │   └── AuthScreen.tsx                 # Bố cục dùng chung cho các màn xác thực.
-│   │   ├── AppText.tsx                        # Component chữ dùng font của ứng dụng.
-│   │   ├── FoodPhoto.tsx                      # Hiển thị ảnh món và hình thay thế khi cần.
-│   │   ├── MealEditor.tsx                     # Thêm, đổi, bỏ món và chỉnh khẩu phần.
-│   │   ├── PressFeedback.tsx                  # Hiệu ứng phản hồi khi nhấn.
-│   │   ├── ProgressRing.tsx                   # Vẽ vòng tiến độ theo tỷ lệ mốc đã qua.
-│   │   ├── ScheduleOverview.tsx               # Thẻ tổng quan thực đơn.
-│   │   ├── StartDatePicker.tsx                # Bộ chọn ngày bắt đầu.
-│   │   ├── WebStackTransition.tsx             # Hiệu ứng chuyển màn hình trên Web.
-│   │   ├── WeekComboBox.tsx                   # Danh sách thả xuống để chọn tuần.
-│   │   └── ui.tsx                             # Thành phần giao diện và bảng màu dùng chung.
-│   ├── services/
-│   │   ├── authService.ts                     # Tạo Supabase Auth client và xử lý đăng nhập, đăng ký, đăng xuất.
-│   │   ├── axiosClient.ts                     # Cấu hình Axios cho các yêu cầu HTTP.
-│   │   ├── catalogAssistant.ts                # Tìm và gợi ý món từ kho khi Gemini gặp lỗi.
-│   │   ├── foodService.ts                     # Tải món, buổi phù hợp và quy tắc ghép bữa.
-│   │   ├── geminiService.ts                   # Các hàm gọi Gemini cho gợi ý, hội thoại và sinh lịch.
-│   │   ├── notebookService.ts                 # Đọc và ghi thực đơn cá nhân theo phiên bản bản ghi.
-│   │   ├── nutritionChatService.ts            # Gửi câu hỏi và ngữ cảnh thực đơn tới Edge Function.
-│   │   ├── profileService.ts                  # Đọc và lưu hồ sơ người dùng trên Supabase.
-│   │   └── supabaseConfig.ts                  # Đọc URL và publishable key từ biến môi trường.
-│   ├── store/
-│   │   ├── auth.ts                            # Quản lý kho món và thực đơn theo tài khoản, đồng bộ cache.
-│   │   ├── authSession.ts                     # Khôi phục và theo dõi phiên Supabase cùng hồ sơ.
-│   │   ├── authSlice.ts                       # Redux slice lưu trạng thái phiên và hồ sơ.
-│   │   └── index.ts                           # Cấu hình Redux store dành cho xác thực.
-│   ├── types/
-│   │   ├── auth.ts                            # Kiểu dữ liệu phiên, hồ sơ và lỗi xác thực.
-│   │   └── models.ts                          # Kiểu dữ liệu món, bữa, thực đơn và hồ sơ.
-│   └── utils/
-│       ├── catalogMigration.ts                # Ghép lại món đã lưu với danh mục hiện tại.
-│       ├── goalProgress.ts                    # Tính mốc đã qua và tiến độ theo kế hoạch.
-│       ├── mealPlan.ts                        # Sinh và chuẩn hóa thực đơn, ghép món và tính kcal.
-│       └── nutritionCalculator.ts             # Tính BMR, TDEE và mục tiêu kcal.
-├── supabase/
-│   └── functions/
-│       └── nutrition-chat/
-│           └── index.ts                       # Xác thực yêu cầu, đọc kho món và gọi Gemini từ server.
-├── .env.example                               # Mẫu biến môi trường Supabase cho ứng dụng.
-├── .gitignore                                 # Khai báo các file Git bỏ qua.
-├── .npmrc                                     # Cấu hình npm khi cài dependencies.
-├── AGENTS.md                                  # Quy ước phát triển dành cho agent.
-├── App.tsx                                    # Component gốc của entry Expo dự phòng.
-├── CONTRIBUTING.md                            # Quy trình cộng tác, commit, push và review.
-├── LICENSE                                    # Giấy phép của dự án.
-├── PROJECT_PLAN.md                            # Kế hoạch tính năng và phân công.
-├── README.md                                  # Tổng quan, hướng dẫn chạy và build.
-├── app.json                                   # Cấu hình Expo, biểu tượng, package Android và liên kết EAS.
-├── eas.json                                   # Profile preview để tạo APK và phân phối nội bộ.
-├── eslint.config.js                           # Quy tắc lint cho mã nguồn.
-├── index.ts                                   # Đăng ký App.tsx cho entry dự phòng.
-├── package-lock.json                          # Khóa phiên bản dependency dùng bởi npm ci.
-├── package.json                               # Khai báo dependencies, scripts và entry Expo Router.
-├── supabase_setup.sql                         # SQL khởi tạo Supabase và dữ liệu ban đầu.
-└── tsconfig.json                              # Cấu hình trình biên dịch TypeScript.
+src/
+├── app/
+│   ├── (auth)/
+│   │   ├── login.tsx                      # Form đăng nhập bằng email và mật khẩu.
+│   │   ├── onboarding.tsx                 # Nhập hồ sơ, mục tiêu và ngày bắt đầu.
+│   │   └── register.tsx                   # Form tạo tài khoản.
+│   ├── (tabs)/
+│   │   ├── _layout.tsx                    # Điều hướng và giao diện thanh tab.
+│   │   ├── ai-chat.tsx                    # Cửa sổ chat, ô nhập và thẻ gợi ý món.
+│   │   ├── dashboard.tsx                  # Bữa hôm nay, tổng kcal và ba vòng tiến độ.
+│   │   ├── foods.tsx                      # Kho món, tìm kiếm, bộ lọc và món đã lưu.
+│   │   └── schedule.tsx                   # Chọn tuần, ngày và chỉnh thực đơn.
+│   ├── food/
+│   │   └── [id].tsx                       # Chi tiết món, công thức và thao tác chọn bữa.
+│   ├── _layout.tsx                        # Layout gốc, theme, font và khởi tạo phiên.
+│   ├── analytics.tsx                      # Biểu đồ kcal và dinh dưỡng theo ngày, tuần.
+│   ├── index.tsx                          # Điều hướng từ trang vào theo phiên và hồ sơ.
+│   └── profile.tsx                        # Hồ sơ, mục tiêu và thực đơn đã lưu.
+├── components/
+│   ├── auth/
+│   │   ├── AuthField.tsx                  # Ô nhập dùng chung trong form xác thực.
+│   │   ├── AuthHeader.tsx                 # Logo và tiêu đề màn hình xác thực.
+│   │   ├── AuthIcon.tsx                   # Biểu tượng SVG cho form xác thực.
+│   │   └── AuthScreen.tsx                 # Bố cục dùng chung cho các màn xác thực.
+│   ├── AppText.tsx                        # Component chữ dùng font của ứng dụng.
+│   ├── FoodPhoto.tsx                      # Hiển thị ảnh món và hình thay thế khi cần.
+│   ├── MealEditor.tsx                     # Thêm, đổi, bỏ món và chỉnh khẩu phần.
+│   ├── PressFeedback.tsx                  # Hiệu ứng phản hồi khi nhấn.
+│   ├── ProgressRing.tsx                   # Vẽ vòng tiến độ theo tỷ lệ mốc đã qua.
+│   ├── ScheduleOverview.tsx               # Thẻ tổng quan thực đơn.
+│   ├── StartDatePicker.tsx                # Bộ chọn ngày bắt đầu.
+│   ├── WebStackTransition.tsx             # Hiệu ứng chuyển màn hình trên Web.
+│   ├── WeekComboBox.tsx                   # Danh sách thả xuống để chọn tuần.
+│   └── ui.tsx                             # Thành phần giao diện và bảng màu dùng chung.
+├── services/
+│   ├── authService.ts                     # Tạo Supabase Auth client và xử lý đăng nhập, đăng ký, đăng xuất.
+│   ├── axiosClient.ts                     # Cấu hình Axios cho các yêu cầu HTTP.
+│   ├── catalogAssistant.ts                # Tìm và gợi ý món từ kho khi Gemini gặp lỗi.
+│   ├── foodService.ts                     # Tải món, buổi phù hợp và quy tắc ghép bữa.
+│   ├── geminiService.ts                   # Các hàm gọi Gemini cho gợi ý, hội thoại và sinh lịch.
+│   ├── notebookService.ts                 # Đọc và ghi thực đơn cá nhân theo phiên bản bản ghi.
+│   ├── nutritionChatService.ts            # Gửi câu hỏi và ngữ cảnh thực đơn tới Edge Function.
+│   ├── profileService.ts                  # Đọc và lưu hồ sơ người dùng trên Supabase.
+│   └── supabaseConfig.ts                  # Đọc URL và publishable key từ biến môi trường.
+├── store/
+│   ├── auth.ts                            # Quản lý kho món và thực đơn theo tài khoản, đồng bộ cache.
+│   ├── authSession.ts                     # Khôi phục và theo dõi phiên Supabase cùng hồ sơ.
+│   ├── authSlice.ts                       # Redux slice lưu trạng thái phiên và hồ sơ.
+│   └── index.ts                           # Cấu hình Redux store dành cho xác thực.
+├── types/
+│   ├── auth.ts                            # Kiểu dữ liệu phiên, hồ sơ và lỗi xác thực.
+│   └── models.ts                          # Kiểu dữ liệu món, bữa, thực đơn và hồ sơ.
+└── utils/
+    ├── catalogMigration.ts                # Ghép lại món đã lưu với danh mục hiện tại.
+    ├── goalProgress.ts                    # Tính mốc đã qua và tiến độ theo kế hoạch.
+    ├── mealPlan.ts                        # Sinh và chuẩn hóa thực đơn, ghép món và tính kcal.
+    └── nutritionCalculator.ts             # Tính BMR, TDEE và mục tiêu kcal.
 ```
 
 ---
